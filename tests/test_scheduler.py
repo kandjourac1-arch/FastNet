@@ -119,6 +119,11 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(plan.steals, 1)
         self.assertIsNone(SegmentPlan(0, 1).take(1, 1))
 
+    def test_first_round_is_shared_equally(self):
+        plan = SegmentPlan(8 * MIB, 256 * 1024)
+        segments = [plan.take(None, 8) for _ in range(8)]
+        self.assertEqual([s.end - s.start for s in segments], [MIB] * 8)
+
     def test_small_tail_is_not_stolen(self):
         plan = SegmentPlan(MIB - 1, MIB)
         plan.take(MIB, 1)

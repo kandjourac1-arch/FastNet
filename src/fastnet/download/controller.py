@@ -39,7 +39,7 @@ class AdaptiveController:
         self._hold_until = 0.0
         self._pause_until = 0.0
         self._last_cut = float("-inf")
-        self._ttfb = 0.05
+        self._ttfb = 0.0
         self._bytes = 0
         self._window_start: float | None = None
         self.history: list[tuple[int, str]] = [(start, "départ")]
@@ -64,7 +64,7 @@ class AdaptiveController:
 
     def on_first_byte(self, seconds: float) -> None:
         with self._lock:
-            self._ttfb += 0.25 * (seconds - self._ttfb)
+            self._ttfb = seconds if not self._ttfb else self._ttfb + 0.25 * (seconds - self._ttfb)
 
     def on_congestion(self, retry_after: float | None = None) -> None:
         """Baisse multiplicative, une seule fois par rafale d'erreurs."""
@@ -119,12 +119,12 @@ class AdaptiveController:
         return self.explore or self._target < self.history[0][0]
 
     def _settle(self) -> float:
-        return max(0.1, 2 * self._ttfb)
+        return 0.1 + self._ttfb
 
     def _window(self) -> float:
         # Un palier additif rapporte peu : il faut une mesure plus longue,
         # sinon le bruit est pris pour un gain et le nombre dérive.
-        return max(0.25 if self._slow_start else 1.0, 3 * self._ttfb)
+        return max(0.25 if self._slow_start else 1.0, 1.5 * self._ttfb)
 
     def _restart(self, now: float) -> None:
         self._bytes = 0

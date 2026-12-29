@@ -301,9 +301,12 @@ class Handler(BaseHTTPRequestHandler):
             if state.global_rate:
                 with state.lock:
                     now = time.monotonic()
-                    state.global_next = max(now, state.global_next) + len(block) / state.global_rate
+                    # Un réveil tardif (15 ms sous Windows) est rattrapé, sinon
+                    # la ligne simulée serait plus lente avec un seul flux.
+                    state.global_next = max(now - 0.25, state.global_next) + len(block) / state.global_rate
                     delay = state.global_next - now
-                time.sleep(delay)
+                if delay > 0:
+                    time.sleep(delay)
 
             if rate:
                 target = started + (sent + len(block)) / rate

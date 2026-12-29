@@ -262,8 +262,11 @@ class ParallelTransfer:
                 if pause:
                     self.stop.wait(min(pause, 0.25))
                     continue
-                wanted = int(rate * max(REQUEST_SECONDS, 20 * self.controller.ttfb))
-                segment = self.plan.take(wanted, self.controller.target)
+                if rate:
+                    wanted = int(rate * max(REQUEST_SECONDS, 20 * self.controller.ttfb))
+                    segment = self.plan.take(wanted, self.controller.target)
+                else:
+                    segment = self.plan.take(None, self.controller.maximum)
                 if segment is None:
                     if self.plan.finished:
                         break

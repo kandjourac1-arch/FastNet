@@ -60,12 +60,16 @@ class SegmentPlan:
         self._active: set[Segment] = set()
         self.steals = 0
 
-    def take(self, wanted: int, workers: int) -> Segment | None:
+    def take(self, wanted: int | None, workers: int) -> Segment | None:
+        """Prochain segment ; ``wanted`` vaut ``None`` tant que le débit est inconnu."""
         with self._lock:
             if self._pending:
                 total = sum(end - start for start, end in self._pending)
-                share = total // (2 * max(1, workers))
-                length = max(self.chunk, min(wanted, share) // self.chunk * self.chunk)
+                # Une part égale par connexion encore libre ; le vol de travail
+                # corrige ensuite les écarts de vitesse.
+                share = -(-total // max(1, workers - len(self._active)))
+                length = share if wanted is None else min(wanted, share)
+                length = max(1, -(-length // self.chunk)) * self.chunk
                 start, end = self._pending[0]
                 stop = min(end, start + length)
                 # Évite de laisser un reliquat minuscule derrière soi.
