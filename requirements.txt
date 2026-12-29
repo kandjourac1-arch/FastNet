@@ -1,2 +1,4 @@
-requests
-psutil
+# Mode sans installation (Termux) : python main.py ...
+# Source de référence : pyproject.toml
+requests>=2.32,<3
+psutil>=5.9,<8

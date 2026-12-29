@@ -1,6 +1,18 @@
 # NetBoost - serveur local (PowerShell 5.1)
 # Aucun accent dans ce fichier.
+param([switch]$NoBrowser, [switch]$PauseOnError)
 $ErrorActionPreference = 'Stop'
+
+trap {
+    Write-Host ('ERREUR : ' + $_.Exception.Message) -ForegroundColor Red
+    if ($PauseOnError) { $null = Read-Host 'Appuyez sur Entree pour fermer' }
+    exit 1
+}
+
+# Faits sur le lien physique : meme source que le paquet Python.
+$LinkPath = Join-Path $PSScriptRoot 'src\fastnet\data\link.ps1'
+if (-not (Test-Path -LiteralPath $LinkPath)) { throw 'link.ps1 introuvable : gardez le dossier FastNet complet.' }
+. $LinkPath
 
 $HtmlPath    = Join-Path $PSScriptRoot 'index.html'
 $BackupPath  = Join-Path $PSScriptRoot 'backup.json'
@@ -49,9 +61,9 @@ function Send-Json($ctx, [bool]$ok, $data, [int]$status = 200, [string]$err = ''
 # ---------- Carte reseau active ----------
 
 function Get-ActiveRoute {
-    $routes = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)
-    if ($routes.Count -eq 0) { throw 'Aucune route par defaut trouvee. Verifiez la connexion Internet.' }
-    return ($routes | Sort-Object { [int]$_.RouteMetric + [int]$_.InterfaceMetric } | Select-Object -First 1)
+    $route = Get-LinkDefaultRoute
+    if ($null -eq $route) { throw 'Aucune carte connectee a Internet. Verifiez le cable Ethernet ou le Wi-Fi.' }
+    return $route
 }
 
 function Get-ActiveInfo {
@@ -105,6 +117,60 @@ function Set-WifiPower([string]$ac, [string]$dc) {
     Assert-Exit 'powercfg /setdcvalueindex'
     & powercfg /setactive SCHEME_CURRENT | Out-Null
     Assert-Exit 'powercfg /setactive'
+}
+
+# ---------- Ethernet ----------
+
+function Get-EthernetAdapter {
+    $liste = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object {
+        [string]$_.PhysicalMediaType -match '802\.3' -and [string]$_.PnPDeviceID -notlike 'BTH*' })
+    $actives = @($liste | Where-Object { [string]$_.Status -eq 'Up' })
+    if ($actives.Count -gt 0) { return $actives[0] }
+    if ($liste.Count -gt 0) { return $liste[0] }
+    return $null
+}
+
+function Get-EeeProperty([string]$nom) {
+    return (Get-NetAdapterAdvancedProperty -Name $nom -ErrorAction SilentlyContinue |
+        Where-Object { @('*EEE', 'EEELinkAdvertisement') -contains $_.RegistryKeyword } | Select-Object -First 1)
+}
+
+function Set-EeeValue([string]$nom, [string]$mot, [string]$valeur) {
+    Set-NetAdapterAdvancedProperty -Name $nom -RegistryKeyword $mot -RegistryValue $valeur
+    return [string](@((Get-EeeProperty $nom).RegistryValue)[0])
+}
+
+function Get-EthernetData {
+    $faits = Get-LinkFacts 30
+    return [ordered]@{ adapters = @($faits.adapters | Where-Object { $_.kind -eq 'ethernet' }) }
+}
+
+function Get-LiveData {
+    # Appel leger, repete chaque seconde pendant le suivi du cable.
+    $ad = Get-EthernetAdapter
+    if ($null -eq $ad) { throw 'Aucune carte Ethernet detectee.' }
+    $actif = ([string]$ad.Status -eq 'Up')
+    return [ordered]@{
+        up         = $actif
+        speed_mbps = $(if ($actif) { [math]::Round([double]$ad.ReceiveLinkSpeed / 1000000, 1) } else { $null })
+        duplex     = $(if (-not $actif) { $null } elseif ($ad.FullDuplex) { 'full' } else { 'half' })
+    }
+}
+
+function Invoke-EeeOff {
+    $ad = Get-EthernetAdapter
+    if ($null -eq $ad) { throw 'Aucune carte Ethernet detectee.' }
+    $p = Get-EeeProperty $ad.Name
+    if ($null -eq $p) { throw 'Cette carte ne propose pas le reglage EEE.' }
+    $b = Initialize-Backup
+    if ($null -eq $b.PSObject.Properties['Eee']) {
+        # Sauvegarde plus ancienne que ce reglage : on la complete sans rien ecraser.
+        $origine = [pscustomobject]@{ Name = [string]$ad.Name; Keyword = [string]$p.RegistryKeyword; Value = [string](@($p.RegistryValue)[0]) }
+        $b | Add-Member -NotePropertyName Eee -NotePropertyValue $origine
+        [IO.File]::WriteAllText($BackupPath, ($b | ConvertTo-Json -Depth 4), $Utf8)
+    }
+    $relu = Set-EeeValue $ad.Name $p.RegistryKeyword '0'
+    return [ordered]@{ value = $relu; disabled = ($relu -eq '0') }
 }
 
 # ---------- Sauvegarde ----------
@@ -166,7 +232,13 @@ function Test-Host([string]$nom, [string]$ip) {
     $p = New-Object System.Net.NetworkInformation.Ping
     $temps = New-Object System.Collections.ArrayList
     $perdus = 0
-    for ($i = 0; $i -lt 10; $i++) {
+    $envoyes = 0
+    # Echauffement : 2 echos non comptes (resolution ARP, reveil radio).
+    for ($i = 0; $i -lt 2; $i++) { try { $null = $p.Send($ip, 1000) } catch { } }
+    for ($i = 0; $i -lt 20; $i++) {
+        # Cible muette : inutile d'attendre 20 delais.
+        if ($envoyes -ge 4 -and $temps.Count -eq 0) { break }
+        $envoyes++
         try {
             $r = $p.Send($ip, 1000)
             if ($r.Status -eq [System.Net.NetworkInformation.IPStatus]::Success) {
@@ -199,7 +271,7 @@ function Test-Host([string]$nom, [string]$ip) {
         ip     = $ip
         avg    = $avg
         jitter = $jit
-        loss   = [math]::Round($perdus * 10.0, 1)
+        loss   = [math]::Round($perdus * 100.0 / $envoyes, 1)
     }
 }
 
@@ -443,6 +515,14 @@ function Invoke-Restore {
         ok       = ($doReel -eq $doAttendu)
     }
 
+    # 5. Ethernet econome en energie (EEE)
+    if ($null -ne $b.PSObject.Properties['Eee']) {
+        $attendu = [string]$b.Eee.Value
+        $reel = $null
+        try { $reel = Set-EeeValue ([string]$b.Eee.Name) ([string]$b.Eee.Keyword) $attendu } catch { $reel = $_.Exception.Message }
+        $items += [pscustomobject]@{ name = 'Ethernet econome (EEE)'; expected = $attendu; actual = $reel; ok = ($reel -eq $attendu) }
+    }
+
     Clear-DnsClientCache
     $tousOk = @($items | Where-Object { $_.ok -eq $false }).Count -eq 0
     return [ordered]@{ items = $items; allOk = $tousOk }
@@ -453,14 +533,21 @@ function Invoke-Restore {
 function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
     $payload = $null
     if ($ctx.Request.HasEntityBody) {
+        if ($ctx.Request.ContentLength64 -lt 0 -or $ctx.Request.ContentLength64 -gt 4096) {
+            Send-Json $ctx $false $null 413 'Requete trop grande.'
+            return
+        }
         $lecteur = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
         try { $corps = $lecteur.ReadToEnd() } finally { $lecteur.Close() }
-        if ($corps.Trim() -ne '') { $payload = $corps | ConvertFrom-Json }
+        try { if ($corps.Trim() -ne '') { $payload = $corps | ConvertFrom-Json } }
+        catch { Send-Json $ctx $false $null 400 'JSON invalide.'; return }
     }
     $route = $methode + ' ' + $chemin
     try {
         switch ($route) {
             'GET /api/status'     { $data = Get-StatusData }
+            'GET /api/ethernet'   { $data = Get-EthernetData }
+            'GET /api/live'       { $data = Get-LiveData }
             'GET /api/ping'       { $data = Get-PingData }
             'GET /api/dnstest'    { $data = Get-DnsTestData }
             'GET /api/apps'       { $data = Get-AppsData }
@@ -468,6 +555,7 @@ function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
             'POST /api/flush'     { $data = Invoke-FlushDns }
             'POST /api/tcp'       { $data = Invoke-TcpNormal }
             'POST /api/wifipower' { $data = Invoke-WifiMax }
+            'POST /api/eee'       { $data = Invoke-EeeOff }
             'POST /api/updates'   { $data = Invoke-UpdatesOff }
             'POST /api/repair'    { $data = Invoke-Repair }
             'POST /api/restore'   { $data = Invoke-Restore }
@@ -507,7 +595,7 @@ if ($null -eq $listener) { throw 'Aucun port libre entre 8765 et 8770.' }
 
 Write-Log ('NetBoost demarre sur ' + $url)
 Write-Log 'Gardez cette fenetre ouverte. Utilisez le bouton Quitter dans la page.'
-Start-Process $url
+if (-not $NoBrowser) { Start-Process $url }
 
 while ($script:Running) {
     $ctx = $null
@@ -522,6 +610,14 @@ while ($script:Running) {
     try {
         $methode = $ctx.Request.HttpMethod
         $chemin = $ctx.Request.Url.AbsolutePath
+        $ctx.Response.Headers['Cache-Control'] = 'no-store'
+        $ctx.Response.Headers['X-Content-Type-Options'] = 'nosniff'
+        $ctx.Response.Headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://speed.cloudflare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        # Contre le DNS rebinding : seul le nom local exact est servi.
+        if (('http://' + [string]$ctx.Request.UserHostName + '/') -cne $url) {
+            Send-Json $ctx $false $null 421 'Hote refuse.'
+            continue
+        }
         if ($methode -eq 'GET' -and $chemin -eq '/') {
             $html = [IO.File]::ReadAllText($HtmlPath, [Text.Encoding]::UTF8).Replace('__TOKEN__', $Token)
             $bytes = [Text.Encoding]::UTF8.GetBytes($html)

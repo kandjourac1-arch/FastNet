@@ -1,0 +1,408 @@
+"""Transfert segmenté : écritures positionnelles, reprise, concurrence pilotée."""
+
+import contextlib
+import errno
+import hashlib
+import json
+import os
+import random
+import threading
+import time
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import requests
+
+from fastnet.config import CHUNK_SIZE
+
+from .controller import AdaptiveController
+from .errors import DiskError, DownloadError, Interrupted, RangeUnsupported, RemoteChanged
+from .http import (
+    CONGESTION_STATUS,
+    MAX_RETRY_AFTER,
+    RETRYABLE_STATUS,
+    certificate_failure,
+    is_strong,
+    parse_content_range,
+    retry_after,
+    same_version,
+)
+from .plan import Interval, Segment, SegmentPlan, merge
+
+if TYPE_CHECKING:
+    from .manager import DownloadManager
+
+META_VERSION = 4
+STATE_VERSION = 2
+STATE_SAVE_INTERVAL = 0.5
+
+# Une requête vise au moins cette durée : le temps d'attente du premier
+# octet devient alors négligeable, même avec un RTT élevé.
+REQUEST_SECONDS = 3.0
+
+_DISK_ERRNOS = {errno.ENOSPC, errno.EDQUOT if hasattr(errno, "EDQUOT") else errno.ENOSPC, errno.EFBIG, errno.EROFS}
+
+
+def disk_failure(error: OSError) -> bool:
+    # 112 et 39 : ERROR_DISK_FULL et ERROR_HANDLE_DISK_FULL sous Windows.
+    return error.errno in _DISK_ERRNOS or getattr(error, "winerror", None) in (39, 112)
+
+
+def fatal(error: BaseException) -> bool:
+    """Vrai si une nouvelle tentative ne peut pas aider."""
+    if isinstance(error, requests.HTTPError):
+        status = error.response.status_code if error.response is not None else 0
+        delay = retry_after(error.response)
+        return (400 <= status < 500 and status not in RETRYABLE_STATUS) or (
+            delay is not None and delay > MAX_RETRY_AFTER
+        )
+    if isinstance(
+        error,
+        (requests.exceptions.InvalidURL, requests.exceptions.InvalidSchema, requests.TooManyRedirects, ValueError),
+    ):
+        return True
+    return certificate_failure(error) or isinstance(error, (RemoteChanged, DiskError, Interrupted))
+
+
+def url_key(url: str) -> str:
+    """Empreinte de l'URL : une URL signée ne doit pas être écrite sur disque."""
+    return hashlib.sha256(url.encode("utf-8")).hexdigest()
+
+
+def write_json(path: Path, payload: object) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    replace(temporary, path)
+
+
+def replace(source: Path, target: Path) -> None:
+    """``os.replace`` tolérant aux verrous brefs (antivirus, indexation)."""
+    for delay in (0.05, 0.1, 0.2, 0.4, None):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
+class PositionalFile:
+    """Écriture à une position, sans verrou global.
+
+    POSIX : ``os.pwrite``. Windows n'a pas d'équivalent en Python : chaque
+    connexion garde son propre descripteur, donc sa propre position.
+    """
+
+    def __init__(self, path: Path):
+        self._file = open(path, "r+b", buffering=0)  # noqa: SIM115
+
+    def write(self, data: bytes, offset: int) -> None:
+        view = memoryview(data)
+        while view:
+            if hasattr(os, "pwrite"):
+                written = os.pwrite(self._file.fileno(), view, offset)
+            else:
+                self._file.seek(offset)
+                written = self._file.write(view) or 0
+            view = view[written:]
+            offset += written
+
+    def close(self) -> None:
+        self._file.close()
+
+
+def preallocate(path: Path, size: int) -> None:
+    with open(path, "wb") as handle:
+        if size and hasattr(os, "posix_fallocate"):
+            try:
+                os.posix_fallocate(handle.fileno(), 0, size)
+                return
+            except OSError as error:
+                if disk_failure(error):
+                    raise
+        handle.truncate(size)
+
+
+class ParallelTransfer:
+    def __init__(
+        self,
+        manager: "DownloadManager",
+        url: str,
+        parts: Path,
+        size: int,
+        chunk: int,
+        workers: int,
+        etag: str | None,
+        last_modified: str | None,
+    ):
+        self.manager = manager
+        self.url = url
+        self.parts = parts
+        self.data = parts / "data"
+        self.size = size
+        self.chunk = chunk
+        self.workers = workers
+        self.etag = etag
+        self.last_modified = last_modified
+        self.stop = threading.Event()
+        self.wake = threading.Event()
+        self.error: BaseException | None = None
+        self._error_lock = threading.Lock()
+        self._save_lock = threading.Lock()
+        self._incoherent = 0
+        self._last_save = 0.0
+        self.plan = SegmentPlan(size, chunk, self._resume())
+        start = workers if manager.connections or manager.mode != "auto" else min(manager.start, workers)
+        self.controller = AdaptiveController(start, workers, explore=manager.mode == "auto")
+
+    # ---------------------------------------------------------- reprise
+
+    def _meta(self) -> dict[str, Any]:
+        return {
+            "version": META_VERSION,
+            "url_sha256": url_key(self.manager.requested_url or self.url),
+            "size": self.size,
+            "etag": self.etag,
+            "last_modified": self.last_modified,
+        }
+
+    def _compatible(self, meta: Any) -> bool:
+        if not isinstance(meta, dict):
+            return False
+        if any(meta.get(k) != v for k, v in self._meta().items() if k in ("size", "etag", "last_modified")):
+            return False
+        if meta.get("version") == 3:
+            # Reprise créée par une version antérieure (URL en clair).
+            return meta.get("url") in (self.url, self.manager.requested_url)
+        return meta.get("version") == META_VERSION and meta.get("url_sha256") == self._meta()["url_sha256"]
+
+    def _resume(self) -> list[Interval]:
+        done: list[Interval] = []
+        meta = _load(self.parts / "meta.json")
+        if self.parts.exists():
+            if self._compatible(meta) and self.data.exists() and self.data.stat().st_size == self.size:
+                done = load_state(_load(self.parts / "state.json"), meta, self.size)
+            if not done:
+                self.manager.say("Reprise impossible (autre version ou état illisible) : départ de zéro.")
+                self.manager.discard(self.parts)
+        self.parts.mkdir(parents=True, exist_ok=True)
+        write_json(self.parts / "meta.json", self._meta())
+        if not done:
+            preallocate(self.data, self.size)
+        already = sum(end - start for start, end in done)
+        if already:
+            self.manager.say(f"Reprise : {already / 1048576:.2f} MiB déjà téléchargés.")
+        self.manager.progress_start(already, self.size)
+        return done
+
+    def save(self, force: bool = False) -> None:
+        now = time.monotonic()
+        if not force and now - self._last_save < STATE_SAVE_INTERVAL:
+            return
+        if not self._save_lock.acquire(blocking=force):
+            return
+        try:
+            self._last_save = now
+            write_json(self.parts / "state.json", {"version": STATE_VERSION, "done": self.plan.done()})
+        finally:
+            self._save_lock.release()
+
+    # ------------------------------------------------------- supervision
+
+    def run(self) -> None:
+        threads: dict[int, threading.Thread] = {}
+        try:
+            while not self.stop.is_set() and not self.plan.finished:
+                target = self.controller.tick()
+                for index in range(target):
+                    thread = threads.get(index)
+                    if thread is None or not thread.is_alive():
+                        threads[index] = threading.Thread(
+                            target=self._work, args=(index,), daemon=True, name=f"fastnet-{index}"
+                        )
+                        threads[index].start()
+                self.manager.connections_now = target
+                self.wake.wait(0.05)
+                self.wake.clear()
+                self.save()
+        except KeyboardInterrupt:
+            self._fail(Interrupted("Arrêt demandé."))
+            raise
+        finally:
+            self.stop.set()
+            for thread in threads.values():
+                # Une lecture réseau bloquée se terminera à son propre délai.
+                thread.join(timeout=2.0)
+            with contextlib.suppress(OSError):
+                self.save(force=True)
+            self.manager.controller_history = list(self.controller.history)
+        if self.error is not None:
+            raise self.error
+        if self.plan.done() != [(0, self.size)]:
+            raise DownloadError("Des octets manquent à la fin du transfert.")
+
+    def _fail(self, error: BaseException) -> None:
+        with self._error_lock:
+            if self.error is None:
+                self.error = error
+        self.stop.set()
+        self.wake.set()
+
+    # ------------------------------------------------------- travailleur
+
+    def _work(self, index: int) -> None:
+        failures = 0
+        rate = 0.0
+        output: PositionalFile | None = None
+        try:
+            output = PositionalFile(self.data)
+            while not self.stop.is_set() and index < self.controller.target:
+                pause = self.controller.pause_remaining()
+                if pause:
+                    self.stop.wait(min(pause, 0.25))
+                    continue
+                wanted = int(rate * max(REQUEST_SECONDS, 20 * self.controller.ttfb))
+                segment = self.plan.take(wanted, self.controller.target)
+                if segment is None:
+                    if self.plan.finished:
+                        break
+                    self.stop.wait(0.02)
+                    continue
+                started = time.perf_counter()
+                before = segment.pos
+                try:
+                    self._fetch(segment, output, index)
+                    failures = 0
+                except (requests.RequestException, OSError, DownloadError) as error:
+                    if segment.pos > before:
+                        failures = 0
+                    failures += 1
+                    self._handle(error, failures)
+                finally:
+                    elapsed = time.perf_counter() - started
+                    if elapsed > 0 and segment.pos > before:
+                        rate = (segment.pos - before) / elapsed
+                    self.plan.release(segment)
+                    self.wake.set()
+        except BaseException as error:
+            self._fail(error)
+        finally:
+            if output is not None:
+                output.close()
+
+    def _handle(self, error: BaseException, failures: int) -> None:
+        """Décide : abandon, ou attente avant une nouvelle tentative."""
+        if self.stop.is_set():
+            return
+        if isinstance(error, OSError) and not isinstance(error, requests.RequestException):
+            if disk_failure(error):
+                raise DiskError("Disque plein pendant le téléchargement.") from error
+        if isinstance(error, RangeUnsupported) or fatal(error):
+            raise error
+        response = getattr(error, "response", None)
+        delay = retry_after(response)
+        congestion = not isinstance(error, requests.HTTPError) or (
+            response is not None and response.status_code in CONGESTION_STATUS
+        )
+        if congestion:
+            self.controller.on_congestion(delay)
+        self.manager.metrics.error()
+        if failures > self.manager.retries:
+            raise error
+        self.manager.metrics.retry()
+        if delay is None:
+            delay = min(self.manager.retry_base_delay * 2 ** (failures - 1), 15) * random.uniform(0.75, 1.0)
+        self.manager.say(f"Nouvelle tentative dans {delay:.1f} s ({type(error).__name__}).")
+        self.stop.wait(delay)
+
+    def _fetch(self, segment: Segment, output: PositionalFile, index: int) -> None:
+        while segment.pos < segment.end and not self.stop.is_set():
+            begin, end = segment.pos, segment.end - 1
+            headers = {"Range": f"bytes={begin}-{end}"}
+            if is_strong(self.etag):
+                # Si le fichier a changé, le serveur répond 200 et non un
+                # morceau de la nouvelle version.
+                headers["If-Range"] = str(self.etag)
+            started = time.perf_counter()
+            with self.manager.request("GET", self.url, headers=headers, stream=True) as response:
+                self._check(response, begin, end)
+                self.controller.on_first_byte(time.perf_counter() - started)
+                if not self._store(response, segment, output, index):
+                    return
+            if segment.pos == begin and not self.stop.is_set():
+                raise DownloadError(f"Réponse vide à la position {begin}.")
+
+    def _check(self, response: requests.Response, begin: int, end: int) -> None:
+        if response.status_code != 206:
+            response.raise_for_status()
+        if not same_version(response.headers, self.etag, self.last_modified):
+            raise RemoteChanged("Le fichier distant a changé pendant le téléchargement.")
+        if response.status_code == 200:
+            length = response.headers.get("Content-Length", "")
+            if length.isdigit() and int(length) != self.size:
+                raise RemoteChanged("La taille du fichier distant a changé.")
+            raise RangeUnsupported("Le serveur ignore Range.")
+        if response.status_code != 206:
+            raise RangeUnsupported(f"HTTP {response.status_code} au lieu de 206.")
+        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+            raise RangeUnsupported("Le serveur compresse les morceaux.")
+        parsed = parse_content_range(response.headers.get("Content-Range"))
+        if parsed and parsed[2] is not None and parsed[2] != self.size:
+            raise RemoteChanged("La taille du fichier distant a changé.")
+        if parsed is None or parsed[0] != begin or parsed[1] is None or parsed[1] > end:
+            # Un écart isolé est rejoué ; répété, le serveur n'est pas fiable.
+            with self._error_lock:
+                self._incoherent += 1
+                repeated = self._incoherent > 1
+            kind = RangeUnsupported if repeated or self.manager.retries < 1 else DownloadError
+            raise kind(f"Content-Range incohérent : {response.headers.get('Content-Range')!r}.")
+
+    def _store(self, response: requests.Response, segment: Segment, output: PositionalFile, index: int) -> bool:
+        """Écrit le corps ; faux si la connexion doit s'arrêter là."""
+        for block in response.iter_content(CHUNK_SIZE):
+            if self.stop.is_set():
+                return False
+            allowed = self.plan.reserve(segment, len(block))
+            if not allowed:
+                return False
+            output.write(block[:allowed], segment.pos)
+            self.plan.commit(segment, allowed)
+            self.controller.on_bytes(allowed)
+            self.manager.progress(allowed)
+            if self.manager.limiter:
+                self.manager.limiter.consume(allowed)
+            if index >= self.controller.target:
+                return False
+        return True
+
+
+def _load(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _integers(values: Any, count: int) -> bool:
+    return isinstance(values, list) and len(values) == count and all(type(v) is int and v >= 0 for v in values)
+
+
+def load_state(state: Any, meta: Any, size: int) -> list[Interval]:
+    """Intervalles déjà reçus. Un état douteux est ignoré en entier."""
+    if not isinstance(state, dict):
+        return []
+    if state.get("version") == STATE_VERSION and isinstance(state.get("done"), list):
+        done = state["done"]
+        if all(_integers(i, 2) and i[0] < i[1] <= size for i in done):
+            return merge([(i[0], i[1]) for i in done])
+        return []
+    if state.get("version") == 1 and isinstance(meta, dict):
+        # Ancien format : octets reçus par morceau de taille fixe.
+        chunk, chunks = meta.get("chunk_size"), meta.get("chunks")
+        progress = state.get("progress")
+        if type(chunk) is int and chunk > 0 and type(chunks) is int and _integers(progress, chunks):
+            assert isinstance(progress, list)  # noqa: S101 (vérifié par _integers)
+            if all(value <= min(chunk, size - i * chunk) for i, value in enumerate(progress)):
+                return merge([(i * chunk, i * chunk + value) for i, value in enumerate(progress)])
+    return []

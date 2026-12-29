@@ -6,7 +6,10 @@ disponible), ainsi que plusieurs comportements défectueux de serveurs
 réels : Range ignoré, HEAD refusé, 503 passagers, Content-Range faux...
 """
 
+import json
+import random
 import re
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -15,7 +18,6 @@ RANGE_RE = re.compile(r"bytes=(\d+)-(\d*)$")
 
 
 class ServerState:
-
     def __init__(
         self,
         data=b"",
@@ -27,6 +29,20 @@ class ServerState:
         wrong_range_start=False,
         redirect=False,
         max_range_length=None,
+        global_rate=None,
+        latency=0.0,
+        jitter=0.0,
+        fail_status=503,
+        retry_after="0",
+        cut_after=None,
+        cuts=0,
+        swap_after=None,
+        swap_data=None,
+        swap_etag='"fastnet-v2"',
+        last_modified=None,
+        content_encoding=None,
+        max_parallel=None,
+        redirect_to=None,
     ):
         self.data = data
         self.rate = rate
@@ -40,6 +56,28 @@ class ServerState:
         self.wrong_range_left = 1 if wrong_range_start else 0
         self.redirect = redirect
         self.max_range_length = max_range_length
+        # Plafond partagé par toutes les connexions (ligne saturée).
+        self.global_rate = global_rate
+        self.global_next = 0.0
+        # Délai avant le premier octet : latence fixe + gigue uniforme.
+        self.latency = latency
+        self.jitter = jitter
+        self.fail_status = fail_status
+        self.retry_after = retry_after
+        # Coupe brutalement les `cuts` premières réponses après N octets.
+        self.cut_after = cut_after
+        self.cuts = cuts
+        # Le fichier change de contenu après N requêtes GET.
+        self.swap_after = swap_after
+        self.swap_data = swap_data
+        self.swap_etag = swap_etag
+        self.last_modified = last_modified
+        self.content_encoding = content_encoding
+        # Au-delà de ce nombre de requêtes simultanées : fail_status.
+        self.max_parallel = max_parallel
+        self.redirect_to = redirect_to
+        self.rejected = 0
+        self.seen_headers = []
 
         self.lock = threading.Lock()
         self.requests = 0
@@ -54,11 +92,12 @@ class ServerState:
         with self.lock:
             self.requests += 1
             self.get_requests += 1
+            if self.swap_after is not None and self.get_requests > self.swap_after:
+                self.data, self.etag, self.swap_after = self.swap_data, self.swap_etag, None
             return self.get_requests
 
 
 class Handler(BaseHTTPRequestHandler):
-
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):
@@ -71,8 +110,33 @@ class Handler(BaseHTTPRequestHandler):
     def _common_headers(self, length):
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Length", str(length))
-        self.send_header("ETag", self.state.etag)
+        if self.state.etag:
+            self.send_header("ETag", self.state.etag)
+        if self.state.last_modified:
+            self.send_header("Last-Modified", self.state.last_modified)
+        if self.state.content_encoding:
+            self.send_header("Content-Encoding", self.state.content_encoding)
         self.send_header("Accept-Ranges", "bytes" if self.state.support_ranges else "none")
+
+    def _special(self):
+        """Redirections particulières ; vrai si la réponse est déjà envoyée."""
+        with self.state.lock:
+            self.state.seen_headers.append((self.command, self.path, dict(self.headers)))
+        target = {"/loop": "/loop", "/away": self.state.redirect_to}.get(self.path)
+        if target is None:
+            return False
+        self.send_response(302)
+        self.send_header("Location", target)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
+    def _refuse(self):
+        self.send_response(self.state.fail_status)
+        if self.state.retry_after is not None:
+            self.send_header("Retry-After", self.state.retry_after)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_HEAD(self):
 
@@ -82,6 +146,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        if self._special():
             return
 
         if state.redirect and self.path == "/redirect":
@@ -116,6 +183,9 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
+        if self._special():
+            return
+
         if state.redirect and self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", "/file")
@@ -126,15 +196,26 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/flaky") and state.fail_first > 0:
             with state.lock:
                 state.fail_first -= 1
-            self.send_response(503)
-            self.send_header("Retry-After", "0")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._refuse()
             return
 
+        if state.latency or state.jitter:
+            time.sleep(state.latency + random.uniform(0, state.jitter))
+
+        with state.lock:
+            refuse = state.max_parallel is not None and state.active >= state.max_parallel
+            state.rejected += refuse
+        if refuse:
+            self._refuse()
+            return
+
+        state.next_get()
         data = state.data
         total = len(data)
         range_header = self.headers.get("Range")
+        condition = self.headers.get("If-Range")
+        if condition and condition not in (state.etag, state.last_modified):
+            range_header = None
 
         start, end = 0, total - 1
         partial = False
@@ -162,8 +243,6 @@ class Handler(BaseHTTPRequestHandler):
                 end = min(end, start + state.max_range_length - 1)
             partial = True
 
-        state.next_get()
-
         if partial:
             self.send_response(206)
             served_start = start
@@ -174,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
                         state.wrong_range_left -= 1
                 if shifted:
                     served_start = start - 1
-            payload = data[served_start:end + 1]
+            payload = data[served_start : end + 1]
             self.send_header(
                 "Content-Range",
                 f"bytes {served_start}-{end}/{total}",
@@ -201,13 +280,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_throttled(self, payload, rate):
 
+        state = self.state
         step = 64 * 1024
+        with state.lock:
+            cut = state.cut_after if state.cuts > 0 else None
+            state.cuts -= cut is not None
         started = time.monotonic()
         sent = 0
 
         for offset in range(0, len(payload), step):
+            block = payload[offset : offset + step]
 
-            block = payload[offset:offset + step]
+            if cut is not None and sent + len(block) > cut:
+                self.wfile.write(block[: cut - sent])
+                self.wfile.flush()
+                self.close_connection = True
+                self.connection.shutdown(socket.SHUT_RDWR)
+                return
+
+            if state.global_rate:
+                with state.lock:
+                    now = time.monotonic()
+                    state.global_next = max(now, state.global_next) + len(block) / state.global_rate
+                    delay = state.global_next - now
+                time.sleep(delay)
 
             if rate:
                 target = started + (sent + len(block)) / rate
@@ -239,7 +335,6 @@ class QuietThreadingHTTPServer(ThreadingHTTPServer):
 
 
 class LocalFileServer:
-
     def __init__(self, state=None, port=0, **kwargs):
         self.state = state if state is not None else ServerState(**kwargs)
         self.httpd = QuietThreadingHTTPServer(("127.0.0.1", port), Handler)
@@ -272,19 +367,18 @@ class LocalFileServer:
 
 
 if __name__ == "__main__":
-    # Petit serveur manuel / sous-processus de benchmark :
-    # python tests/http_server.py [octets] [débit_octets_par_seconde] [port]
+    # Serveur en sous-processus (benchmarks, essais manuels) :
+    # python tests/http_server.py 8388608 '{"rate": 2097152}'
+    # Affiche l'URL, puis les compteurs en JSON quand l'entrée standard se ferme.
     import sys
 
     size = int(sys.argv[1]) if len(sys.argv) > 1 else 8 * 1024 * 1024
-    rate = int(sys.argv[2]) if len(sys.argv) > 2 else 2 * 1024 * 1024
-    port = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    options = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
     payload = (bytes(range(256)) * (size // 256 + 1))[:size]
-    server = LocalFileServer(data=payload, rate=rate, port=port)
-    with server:
+    with LocalFileServer(data=payload, **options) as server:
         print(f"READY {server.url('/file')}", flush=True)
-        try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            pass
+        for _ in sys.stdin:
+            counters = ("get_requests", "head_requests", "bytes_sent", "max_active", "rejected")
+            print(json.dumps({name: getattr(server.state, name) for name in counters}), flush=True)
+            for name in counters:
+                setattr(server.state, name, 0)

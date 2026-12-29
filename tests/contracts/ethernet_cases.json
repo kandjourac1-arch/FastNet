@@ -1,0 +1,24 @@
+{
+  "description": "Contrat commun : fastnet.diagnostics.link.assess_ethernet et assessEthernet (index.html) doivent renvoyer ces codes, dans cet ordre.",
+  "base": {
+    "name": "Ethernet", "kind": "ethernet", "enabled": true, "up": true,
+    "speed_mbps": 1000, "max_mbps": 1000, "duplex": "full", "autoneg": true,
+    "eee": false, "ip": "ok", "default_route": true, "errors": 0, "history": null
+  },
+  "cases": [
+    {"name": "saine", "set": {}, "codes": ["ok"]},
+    {"name": "désactivée", "set": {"enabled": false, "up": false}, "codes": ["disabled"]},
+    {"name": "câble débranché", "set": {"up": false, "speed_mbps": null, "duplex": null, "ip": "none", "default_route": false}, "codes": ["no_link"]},
+    {"name": "cas réel du 29/12/2026", "set": {"up": false, "speed_mbps": null, "duplex": null, "ip": "none", "default_route": false, "history": {"down_24h": 17, "best_mbps": 100}}, "codes": ["no_link", "unstable", "below_capability"]},
+    {"name": "100 Mb/s sur carte gigabit", "set": {"speed_mbps": 100}, "codes": ["below_capability"]},
+    {"name": "carte 100 Mb/s à sa vitesse", "set": {"speed_mbps": 100, "max_mbps": 100}, "codes": ["ok"]},
+    {"name": "maximum inconnu", "set": {"speed_mbps": 100, "max_mbps": null}, "codes": ["ok"]},
+    {"name": "half-duplex", "set": {"speed_mbps": 100, "duplex": "half"}, "codes": ["half_duplex", "below_capability"]},
+    {"name": "vitesse forcée", "set": {"speed_mbps": 100, "autoneg": false}, "codes": ["forced_speed", "below_capability"]},
+    {"name": "sans DHCP", "set": {"ip": "apipa", "default_route": false}, "codes": ["no_dhcp"]},
+    {"name": "Internet par une autre carte", "set": {"default_route": false}, "codes": ["not_used"]},
+    {"name": "instable mais active", "set": {"history": {"down_24h": 3, "best_mbps": 1000}}, "codes": ["unstable"]},
+    {"name": "deux coupures seulement", "set": {"history": {"down_24h": 2, "best_mbps": 1000}}, "codes": ["ok"]},
+    {"name": "trames en erreur", "set": {"errors": 12}, "codes": ["errors"]}
+  ]
+}

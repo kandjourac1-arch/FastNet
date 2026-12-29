@@ -85,9 +85,21 @@ ol.journal li.err { color: var(--err); }
   </header>
   <p id="globalErr" class="err" role="alert"></p>
 
+  <section class="card" aria-labelledby="hEth">
+    <h2 id="hEth">Connexion Ethernet</h2>
+    <p class="sec">Vitesse négociée par le câble, coupures des 30 derniers jours et marche à suivre.</p>
+    <div class="actions">
+      <button id="btnEth" type="button">Vérifier le câble</button>
+      <button id="btnLive" class="secondary" type="button">Suivre le câble en direct</button>
+    </div>
+    <p id="live" class="big" aria-live="polite" hidden></p>
+    <div id="ethDetails"></div>
+    <p id="ethErr" class="err" role="alert"></p>
+  </section>
+
   <section class="card" aria-labelledby="hDiag">
     <h2 id="hDiag">Diagnostic</h2>
-    <p class="sec">Un logiciel ne peut pas dépasser le débit vendu par votre fournisseur. NetBoost réduit les pertes, les délais et les réglages défavorables.</p>
+    <p class="sec">Un logiciel ne peut pas dépasser le débit vendu par votre fournisseur. Les réglages Windows ont un effet limité ; les gains principaux viennent du câble, du Wi-Fi et du routeur.</p>
     <div class="actions"><button id="btnAnalyse" type="button">Analyser ma connexion</button></div>
     <ol id="progress" class="sec"></ol>
     <div id="verdict" class="verdict" aria-live="polite" hidden></div>
@@ -158,6 +170,14 @@ ol.journal li.err { color: var(--err); }
       </article>
 
       <article class="card">
+        <h3>Ethernet économe en énergie (EEE)</h3>
+        <p><strong>Ce qu'il fait :</strong> empêche la carte Ethernet de se mettre en veille entre deux échanges.</p>
+        <p><strong>Gain réaliste :</strong> peut supprimer des microcoupures avec certaines box. Aucun gain de débit. À essayer après avoir changé le câble. Le lien se coupe quelques secondes.</p>
+        <p><strong>État actuel :</strong> <span id="stEee">cliquez sur « Vérifier le câble »</span></p>
+        <div class="actions"><button id="btnEee" type="button">Désactiver l'EEE</button></div>
+      </article>
+
+      <article class="card">
         <h3>Partage des mises à jour</h3>
         <p><strong>Ce qu'il fait :</strong> empêche votre PC d'envoyer des mises à jour Windows à d'autres PC (DODownloadMode = 0).</p>
         <p><strong>Gain réaliste :</strong> bande passante montante économisée. Aucun effet sur votre débit de téléchargement. Windows Update reste actif.</p>
@@ -201,7 +221,7 @@ ol.journal li.err { color: var(--err); }
     <ul>
       <li>Rapprochez-vous de la box, sans mur épais entre les deux.</li>
       <li>Si votre box propose la bande 5 GHz, utilisez-la en Wi-Fi.</li>
-      <li>Un câble Ethernet reste plus stable que le Wi-Fi.</li>
+      <li>Un câble Ethernet Cat 5e ou mieux, avec ses 8 fils, est plus stable et plus rapide que le Wi-Fi.</li>
       <li>Redémarrez la box : débranchez-la 30 secondes, puis rebranchez-la.</li>
     </ul>
   </section>
@@ -342,6 +362,109 @@ async function chargerEtat() {
   return s;
 }
 
+// ---------- Ethernet ----------
+
+// <contrat-ethernet>
+// Mêmes règles que fastnet.diagnostics.link.assess_ethernet, vérifiées par
+// tests/contracts/ethernet_cases.json.
+function assessEthernet(a) {
+  const vitesse = (m) => (m >= 1000 ? (m / 1000) + " Gb/s" : m + " Mb/s");
+  const h = a.history || {};
+  const r = [];
+  const add = (code, severity, title, action) => r.push({ code, severity, title, action });
+  if (!a.enabled) {
+    add("disabled", "error", "La carte Ethernet est désactivée.", "Activez-la dans les paramètres réseau de Windows.");
+    return r;
+  }
+  if (!a.up) add("no_link", "error", "Aucun lien physique : la carte ne détecte rien au bout du câble.",
+    "Rebranchez les deux bouts jusqu'au clic, puis essayez un autre port de la box et un autre câble.");
+  if (a.up && a.ip === "apipa") add("no_dhcp", "error", "Le câble est actif mais la box n'a pas donné d'adresse IP.",
+    "Redémarrez la box, puis débranchez et rebranchez le câble.");
+  if (a.up && a.duplex === "half") add("half_duplex", "error", "Le lien est en half-duplex : débit effondré sous charge.",
+    "Remettez la négociation automatique des deux côtés ; si elle l'est déjà, changez de câble ou de port.");
+  if (typeof h.down_24h === "number" && h.down_24h >= 3) add("unstable", a.up ? "error" : "warn",
+    "Lien instable : " + h.down_24h + " coupures en 24 h.",
+    "Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box.");
+  if (a.autoneg === false) add("forced_speed", "warn", "La vitesse de la carte est forcée au lieu d'être négociée.",
+    "Remettez « Négociation automatique » dans les propriétés avancées de la carte.");
+  const ref = a.up ? a.speed_mbps : h.best_mbps;
+  if (a.max_mbps >= 1000 && ref && ref < 1000) add("below_capability", "warn",
+    (a.up ? "Le lien est négocié à " : "Le lien n'a jamais dépassé ") + vitesse(ref) + " alors que la carte gère " + vitesse(a.max_mbps) + ".",
+    "Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux.");
+  if (a.up && a.errors > 0) add("errors", "warn", a.errors + " trames en erreur depuis le démarrage.",
+    "Si ce nombre augmente pendant un transfert, le câble ou un connecteur est en cause.");
+  if (a.up && a.ip === "ok" && !a.default_route) add("not_used", "warn", "Le câble fonctionne mais Internet passe par une autre carte.",
+    "Coupez le Wi-Fi pour utiliser le câble.");
+  if (!r.length) add("ok", "ok", "La liaison Ethernet est saine.", "Rien à faire.");
+  return r;
+}
+// </contrat-ethernet>
+
+function fmtLien(l) {
+  if (!l.up) return "Pas de lien";
+  return (l.speed_mbps >= 1000 ? l.speed_mbps / 1000 + " Gb/s" : l.speed_mbps + " Mb/s") +
+    (l.duplex === "half" ? ", half-duplex" : "");
+}
+
+async function verifierEthernet() {
+  await lancerAction($("btnEth"), "ethErr", async () => {
+    const r = await api("/api/ethernet");
+    const d = $("ethDetails");
+    d.replaceChildren();
+    if (!r.adapters.length) d.appendChild(el("p", "Aucune carte Ethernet détectée."));
+    r.adapters.forEach((a) => {
+      const h = a.history;
+      const lignes = [["Carte", a.description], ["Lien", fmtLien(a)], ["Maximum de la carte", a.max_mbps ? fmtLien({ up: true, speed_mbps: a.max_mbps }) : "inconnu"]];
+      if (h) {
+        lignes.push(["Coupures", h.down + " en " + h.days + " jours, dont " + h.down_24h + " en 24 h (veilles comprises)"]);
+        lignes.push(["Meilleure vitesse vue", h.best_mbps ? fmtLien({ up: true, speed_mbps: h.best_mbps }) : "inconnue"]);
+      }
+      assessEthernet(a).forEach((f) => {
+        const b = el("div", null, "verdict " + ({ error: "error", warn: "warn" }[f.severity] || ""));
+        b.appendChild(el("strong", f.title));
+        b.appendChild(el("div", f.action, "sec"));
+        d.appendChild(b);
+        journal("Ethernet : " + f.title);
+      });
+      d.appendChild(tableau(["Mesure", a.name], lignes));
+      $("stEee").textContent = a.eee === null ? "non proposé par la carte" : (a.eee ? "actif" : "désactivé");
+    });
+  });
+}
+
+let suivi = null;
+
+function suivreCable() {
+  const zone = $("live");
+  if (suivi) {
+    clearTimeout(suivi.timer);
+    suivi = null;
+    zone.hidden = true;
+    $("btnLive").textContent = "Suivre le câble en direct";
+    return;
+  }
+  const etat = { timer: 0, dernier: null };
+  suivi = etat;
+  $("btnLive").textContent = "Arrêter le suivi";
+  zone.textContent = "Lecture du lien...";
+  zone.hidden = false;
+  const lire = async () => {
+    try {
+      const l = await api("/api/live");
+      if (suivi !== etat) return;
+      const texte = fmtLien(l);
+      zone.textContent = texte;
+      if (etat.dernier !== null && etat.dernier !== texte) journal("Câble : " + etat.dernier + " → " + texte, l.up ? "" : "err");
+      etat.dernier = texte;
+      etat.timer = setTimeout(lire, 1000);
+    } catch (e) {
+      if (suivi === etat) suivreCable();
+      $("ethErr").textContent = e.message;
+    }
+  };
+  lire();
+}
+
 // ---------- Diagnostic ----------
 
 function verdict(ping, dns) {
@@ -425,7 +548,7 @@ async function analyser() {
     ajouter("1/3 Lecture de la carte et de la box...");
     await chargerEtat();
     ajouter("Carte lue.");
-    ajouter("2/3 Ping vers la box, 1.1.1.1 et 8.8.8.8 (10 pings chacun, 30 secondes au maximum)...");
+    ajouter("2/3 Ping vers la box, 1.1.1.1 et 8.8.8.8 (20 pings chacun)...");
     const ping = await api("/api/ping");
     ajouter("Ping terminé.");
     ajouter("3/3 Test des serveurs DNS (5 sites chacun)...");
@@ -574,6 +697,8 @@ function quitter() {
 
 document.addEventListener("DOMContentLoaded", () => {
   $("btnAnalyse").addEventListener("click", analyser);
+  $("btnEth").addEventListener("click", verifierEthernet);
+  $("btnLive").addEventListener("click", suivreCable);
   $("btnSpeed").addEventListener("click", testerDebit);
   $("sizeSel").addEventListener("change", majForfait);
   $("btnDns").addEventListener("click", appliquerDns);
@@ -582,6 +707,8 @@ document.addEventListener("DOMContentLoaded", () => {
   reglage("btnWifi", "/api/wifipower", "Performances Wi-Fi", (r) =>
     "valeur relue secteur " + r.ac + ", batterie " + r.dc +
     (r.maxPerformance ? " (performances maximales)" : " (valeur non attendue)"));
+  reglage("btnEee", "/api/eee", "EEE", (r) => "valeur relue " + r.value + (r.disabled ? " (désactivé)" : " (non désactivé)"),
+    "Désactiver l'EEE ? La connexion Ethernet se coupe quelques secondes. « Tout restaurer » annule ce réglage.");
   reglage("btnUpd", "/api/updates", "Partage des mises à jour", (r) => "DODownloadMode relu : " + r.DODownloadMode);
   reglage("btnRepair", "/api/repair", "Réparation Winsock", (r) => r.message,
     "Réparer la pile réseau (netsh winsock reset) ?\n\nUn redémarrage de Windows sera nécessaire. La restauration NE annule PAS cette action.");
@@ -590,6 +717,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnQuit").addEventListener("click", quitter);
   majForfait();
   renduAvantApres();
+  verifierEthernet();
   chargerEtat().catch((e) => { $("carte").textContent = "Carte : " + e.message; });
 });
 </script>

@@ -10,26 +10,25 @@ from unittest.mock import MagicMock, patch
 
 import requests
 
-import daemon
-import main as fastnet_main
-from config import CONNECT_TIMEOUT
-from core.autopilot import AutoPilot
-from core.cache import Cache
-from core.console import clear_screen
-from core.engine import FastNetEngine
-from core.failure import FailureEngine
-from core.health import HealthEngine
-from core.metrics import Metrics
-from core.network import NetworkEngine
-from download.manager import (
+from fastnet import cli, daemon
+from fastnet.config import CONNECT_TIMEOUT
+from fastnet.core.autopilot import AutoPilot
+from fastnet.core.cache import Cache
+from fastnet.core.console import clear_screen
+from fastnet.core.engine import FastNetEngine
+from fastnet.core.failure import FailureEngine
+from fastnet.core.health import HealthEngine
+from fastnet.core.metrics import Metrics
+from fastnet.core.network import NetworkEngine
+from fastnet.download.manager import (
     DownloadError,
     DownloadManager,
     IntegrityError,
 )
-from download.parallel import ParallelDownloader
-from download.verifier import sha256_file
-from mobile import battery as mobile_battery
-from mobile import connectivity as mobile_connectivity
+from fastnet.download.transfer import url_key
+from fastnet.download.verifier import sha256_file
+from fastnet.mobile import battery as mobile_battery
+from fastnet.mobile import connectivity as mobile_connectivity
 from tests.http_server import LocalFileServer
 
 
@@ -53,13 +52,12 @@ class FakeConnection:
 
 
 class NetworkEngineTests(unittest.TestCase):
-
     def test_internet_available_closes_socket_and_falls_back(self):
         fake = FakeConnection()
         engine = NetworkEngine(tcp_targets=(("a", 1), ("b", 2)))
 
         with patch(
-            "core.network.socket.create_connection",
+            "fastnet.core.network.socket.create_connection",
             side_effect=[OSError("down"), fake],
         ) as create:
             self.assertTrue(engine.internet_available())
@@ -72,7 +70,7 @@ class NetworkEngineTests(unittest.TestCase):
     def test_internet_available_false_when_all_targets_fail(self):
         engine = NetworkEngine(tcp_targets=(("a", 1), ("b", 2)))
         with patch(
-            "core.network.socket.create_connection",
+            "fastnet.core.network.socket.create_connection",
             side_effect=OSError("down"),
         ):
             self.assertFalse(engine.internet_available())
@@ -83,9 +81,7 @@ class NetworkEngineTests(unittest.TestCase):
         response = MagicMock()
         response.close = MagicMock()
 
-        engine.session.head = MagicMock(
-            side_effect=[requests.ConnectionError("boom"), response]
-        )
+        engine.session.head = MagicMock(side_effect=[requests.ConnectionError("boom"), response])
 
         value = engine.ping()
 
@@ -99,8 +95,7 @@ class NetworkEngineTests(unittest.TestCase):
         engine._warmed_up = True
         values = [100.0, 120.0, 110.0]
 
-        with patch.object(engine, "ping", side_effect=values), \
-                patch("core.network.time.sleep"):
+        with patch.object(engine, "ping", side_effect=values), patch("fastnet.core.network.time.sleep"):
             result = engine.measure()
 
         self.assertTrue(result["online"])
@@ -114,8 +109,7 @@ class NetworkEngineTests(unittest.TestCase):
         engine = NetworkEngine(samples=3)
         engine._warmed_up = True
 
-        with patch.object(engine, "ping", side_effect=[100.0, None, 100.0]), \
-                patch("core.network.time.sleep"):
+        with patch.object(engine, "ping", side_effect=[100.0, None, 100.0]), patch("fastnet.core.network.time.sleep"):
             result = engine.measure()
 
         self.assertTrue(result["online"])
@@ -127,9 +121,11 @@ class NetworkEngineTests(unittest.TestCase):
         engine = NetworkEngine(samples=3)
         engine._warmed_up = True
 
-        with patch.object(engine, "ping", return_value=None), \
-                patch.object(engine, "_tcp_latency", side_effect=[30.0, 32.0, 28.0]), \
-                patch("core.network.time.sleep"):
+        with (
+            patch.object(engine, "ping", return_value=None),
+            patch.object(engine, "_tcp_latency", side_effect=[30.0, 32.0, 28.0]),
+            patch("fastnet.core.network.time.sleep"),
+        ):
             result = engine.measure()
 
         self.assertTrue(result["online"])
@@ -143,9 +139,11 @@ class NetworkEngineTests(unittest.TestCase):
         engine = NetworkEngine(samples=3)
         engine._warmed_up = True
 
-        with patch.object(engine, "ping", return_value=None), \
-                patch.object(engine, "_tcp_latency", return_value=None), \
-                patch("core.network.time.sleep"):
+        with (
+            patch.object(engine, "ping", return_value=None),
+            patch.object(engine, "_tcp_latency", return_value=None),
+            patch("fastnet.core.network.time.sleep"),
+        ):
             result = engine.measure()
 
         self.assertFalse(result["online"])
@@ -157,7 +155,6 @@ class NetworkEngineTests(unittest.TestCase):
 
 
 class HealthAutopilotTests(unittest.TestCase):
-
     def setUp(self):
         self.health = HealthEngine()
         self.autopilot = AutoPilot()
@@ -185,9 +182,7 @@ class HealthAutopilotTests(unittest.TestCase):
             self.assertEqual(self.autopilot.choose_mode(health), mode, values)
 
     def test_packet_loss_and_missing_latency(self):
-        health = self.health.evaluate(
-            {"online": True, "latency": 20, "jitter": 5, "packet_loss": 20}
-        )
+        health = self.health.evaluate({"online": True, "latency": 20, "jitter": 5, "packet_loss": 20})
         self.assertEqual(health["score"], 75)
         self.assertEqual(health["status"], "good")
 
@@ -228,7 +223,6 @@ class HealthAutopilotTests(unittest.TestCase):
 
 
 class UtilitiesTests(unittest.TestCase):
-
     def test_failure_engine_rejects_zero_retries(self):
         with self.assertRaises(ValueError):
             FailureEngine().retry(lambda: 1, retries=0)
@@ -242,7 +236,7 @@ class UtilitiesTests(unittest.TestCase):
                 raise RuntimeError("pas prêt")
             return "ok"
 
-        with patch("core.failure.time.sleep") as sleep:
+        with patch("fastnet.core.failure.time.sleep") as sleep:
             self.assertEqual(FailureEngine().retry(flaky, retries=3, delay=1), "ok")
 
         self.assertEqual(calls["n"], 3)
@@ -252,7 +246,7 @@ class UtilitiesTests(unittest.TestCase):
         def always():
             raise ValueError("toujours")
 
-        with patch("core.failure.time.sleep"):
+        with patch("fastnet.core.failure.time.sleep"):
             with self.assertRaises(ValueError):
                 FailureEngine().retry(always, retries=2)
 
@@ -283,27 +277,8 @@ class UtilitiesTests(unittest.TestCase):
         self.assertEqual(snapshot["retries"], 1)
         self.assertGreater(snapshot["average_speed"], 0)
 
-    def test_parallel_downloader_cancels_on_error(self):
-        downloader = ParallelDownloader(workers=2)
-
-        def task(value):
-            if value == 1:
-                raise RuntimeError("échec")
-            return value
-
-        stop_event = __import__("threading").Event()
-
-        with self.assertRaises(RuntimeError):
-            downloader.run([1, 2, 3], task, stop_event=stop_event)
-
-        self.assertTrue(stop_event.is_set())
-
-        with self.assertRaises(ValueError):
-            ParallelDownloader(0)
-
     def test_clear_screen_does_nothing_when_redirected(self):
-        with patch("core.console.sys.stdout", io.StringIO()), \
-                patch("core.console.os.system") as system:
+        with patch("fastnet.core.console.sys.stdout", io.StringIO()), patch("fastnet.core.console.os.system") as system:
             clear_screen()
         system.assert_not_called()
 
@@ -312,13 +287,9 @@ class UtilitiesTests(unittest.TestCase):
         success = MagicMock(returncode=0, stdout='{"percentage": 80}\n')
 
         with patch.object(mobile_battery.subprocess, "run", return_value=failed):
-            self.assertEqual(
-                mobile_battery.battery(), "Termux:API non disponible"
-            )
+            self.assertEqual(mobile_battery.battery(), "Termux:API non disponible")
         with patch.object(mobile_battery.subprocess, "run", side_effect=FileNotFoundError):
-            self.assertEqual(
-                mobile_battery.battery(), "Termux:API non disponible"
-            )
+            self.assertEqual(mobile_battery.battery(), "Termux:API non disponible")
         with patch.object(mobile_battery.subprocess, "run", return_value=success):
             self.assertEqual(mobile_battery.battery(), '{"percentage": 80}')
 
@@ -344,7 +315,6 @@ class UtilitiesTests(unittest.TestCase):
 
 
 class DownloadManagerUnitTests(unittest.TestCase):
-
     def test_connections_validation(self):
         for invalid in (0, -1, 33, True, "4", 2.5):
             with self.assertRaises(ValueError, msg=repr(invalid)):
@@ -373,9 +343,9 @@ class DownloadManagerUnitTests(unittest.TestCase):
         self.assertEqual(DownloadManager.choose_chunk_size(8 * 1024 * 1024), 256 * 1024)
         self.assertEqual(DownloadManager.choose_chunk_size(64 * 1024 * 1024), 1024 * 1024)
         self.assertEqual(DownloadManager.choose_chunk_size(300 * 1024 * 1024), 4 * 1024 * 1024)
-        self.assertEqual(DownloadManager.choose_chunk_size(2 * 1024 ** 3), 8 * 1024 * 1024)
+        self.assertEqual(DownloadManager.choose_chunk_size(2 * 1024**3), 8 * 1024 * 1024)
 
-        huge = 100 * 1024 ** 3
+        huge = 100 * 1024**3
         chunk = DownloadManager.choose_chunk_size(huge)
         self.assertLessEqual((huge + chunk - 1) // chunk, 4096)
 
@@ -389,7 +359,6 @@ class DownloadManagerUnitTests(unittest.TestCase):
 
 
 class DownloadManagerIntegrationTests(unittest.TestCase):
-
     def test_small_file_single_stream(self):
         payload = make_payload(300 * 1024)
         with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
@@ -408,29 +377,31 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             with DownloadManager("performance", 4, verbose=False) as manager:
                 manager.download(server.url("/file"), output)
             self.assertEqual(output.read_bytes(), payload)
-            self.assertEqual(server.state.range_requests, 12)
-            self.assertEqual(server.state.get_requests, 12)
+            # Au plus une requête par morceau ; elles grossissent avec le débit.
+            self.assertGreaterEqual(server.state.range_requests, 4)
+            self.assertLessEqual(server.state.range_requests, 12)
+            self.assertEqual(server.state.bytes_sent, len(payload))
             self.assertFalse(Path(str(output) + ".parts").exists())
 
     def test_parallel_failure_degrades_to_fewer_connections(self):
         payload = make_payload(3 * 1024 * 1024)
-        with LocalFileServer(data=payload) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "degrade.bin"
             with DownloadManager("performance", 4, verbose=False) as manager:
                 original = manager.download_parallel
                 calls = []
 
-                def flaky(url, output, size, workers, etag=None,
-                          last_modified=None):
+                def flaky(url, output, size, workers, etag=None, last_modified=None):
                     calls.append(workers)
                     if workers > 1:
-                        raise requests.ConnectionError(
-                            "réseau saturé (simulation)"
-                        )
+                        raise requests.ConnectionError("réseau saturé (simulation)")
                     return original(
-                        url, output, size, workers,
-                        etag=etag, last_modified=last_modified,
+                        url,
+                        output,
+                        size,
+                        workers,
+                        etag=etag,
+                        last_modified=last_modified,
                     )
 
                 manager.download_parallel = flaky
@@ -441,26 +412,24 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_parallel_failure_fallback_resumes_from_progress(self):
         payload = make_payload(3 * 1024 * 1024)
-        with LocalFileServer(data=payload) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "degrade-reprise.bin"
-            chunk, chunks = self._prepare_parallel_resume(
-                server, output, payload
-            )
+            chunk, _chunks = self._prepare_parallel_resume(server, output, payload)
             with DownloadManager("performance", 4, verbose=False) as manager:
                 original = manager.download_parallel
                 calls = []
 
-                def flaky(url, output, size, workers, etag=None,
-                          last_modified=None):
+                def flaky(url, output, size, workers, etag=None, last_modified=None):
                     calls.append(workers)
                     if workers > 2:
-                        raise requests.ConnectionError(
-                            "4 flux bloqués (simulation)"
-                        )
+                        raise requests.ConnectionError("4 flux bloqués (simulation)")
                     return original(
-                        url, output, size, workers,
-                        etag=etag, last_modified=last_modified,
+                        url,
+                        output,
+                        size,
+                        workers,
+                        etag=etag,
+                        last_modified=last_modified,
                     )
 
                 manager.download_parallel = flaky
@@ -469,9 +438,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             self.assertEqual(calls, [4, 2])
             # Les morceaux du premier essai sont réutilisés : seuls les
             # octets manquants sont redemandés.
-            self.assertEqual(
-                server.state.bytes_sent, len(payload) - chunk - 10000
-            )
+            self.assertEqual(server.state.bytes_sent, len(payload) - chunk - 10000)
             self.assertFalse(Path(str(output) + ".parts").exists())
 
     def test_forced_single_connection_is_sequential(self):
@@ -487,8 +454,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
     def test_redirect_and_head_405(self):
         payload = make_payload(2 * 1024 * 1024)
 
-        with LocalFileServer(data=payload, redirect=True) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, redirect=True) as server, tempfile.TemporaryDirectory() as tmp:
             manager = DownloadManager("performance", 4, verbose=False)
             info = manager.get_file_info(server.url("/redirect"))
             self.assertTrue(info["url"].endswith("/file"))
@@ -499,8 +465,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), payload)
             manager.close()
 
-        with LocalFileServer(data=payload, head_status=405) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, head_status=405) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "sanshead.bin"
             with DownloadManager("performance", 4, verbose=False) as manager:
                 manager.download(server.url("/file"), output)
@@ -509,8 +474,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_server_ignoring_range_falls_back_to_single_stream(self):
         payload = make_payload(2 * 1024 * 1024)
-        with LocalFileServer(data=payload, support_ranges=False) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, support_ranges=False) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "norange.bin"
             with DownloadManager("performance", 4, verbose=False) as manager:
                 manager.download(server.url("/file"), output)
@@ -533,8 +497,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_retry_after_zero_is_honoured(self):
         payload = make_payload(100 * 1024)
-        with LocalFileServer(data=payload, fail_first=2) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, fail_first=2) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "flaky.bin"
             with DownloadManager("performance", verbose=False) as manager:
                 manager.retry_base_delay = 5
@@ -562,13 +525,23 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_empty_file(self):
         for head_status in (200, 405):
-            with LocalFileServer(data=b"", head_status=head_status) as server, \
-                    tempfile.TemporaryDirectory() as tmp:
+            with LocalFileServer(data=b"", head_status=head_status) as server, tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "vide.bin"
                 with DownloadManager("performance", 4, verbose=False) as manager:
                     manager.download(server.url("/file"), output)
                 self.assertTrue(output.exists())
                 self.assertEqual(output.stat().st_size, 0)
+
+    @staticmethod
+    def _single_meta(server, output, size):
+        meta = {
+            "version": 1,
+            "url_sha256": url_key(server.url("/file")),
+            "size": size,
+            "etag": server.state.etag,
+            "last_modified": None,
+        }
+        Path(f"{output}.part.json").write_text(json.dumps(meta), encoding="utf-8")
 
     def test_single_stream_resume(self):
         payload = make_payload(300 * 1024)
@@ -576,6 +549,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             output = Path(tmp) / "reprise.bin"
             part = Path(str(output) + ".part")
             part.write_bytes(payload[:100000])
+            self._single_meta(server, output, len(payload))
             with DownloadManager("performance", verbose=False) as manager:
                 manager.download(server.url("/file"), output)
             self.assertEqual(output.read_bytes(), payload)
@@ -584,11 +558,11 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_single_stream_resume_incoherent_restarts(self):
         payload = make_payload(300 * 1024)
-        with LocalFileServer(data=payload, wrong_range_start=True) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, wrong_range_start=True) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "reprise-fausse.bin"
             part = Path(str(output) + ".part")
             part.write_bytes(payload[:50000])
+            self._single_meta(server, output, len(payload))
             with DownloadManager("performance", verbose=False) as manager:
                 manager.retries = 1
                 manager.retry_base_delay = 0.01
@@ -596,8 +570,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
                 self.assertGreaterEqual(manager.metrics.retries, 1)
             self.assertEqual(output.read_bytes(), payload)
 
-    def _prepare_parallel_resume(self, server, output, payload, etag=None,
-                                 state=None):
+    def _prepare_parallel_resume(self, server, output, payload, etag=None, state=None):
         chunk = DownloadManager.choose_chunk_size(len(payload))
         chunks = len(payload) // chunk
         url = server.url("/file")
@@ -616,17 +589,12 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
         data = bytearray(len(payload))
         data[:chunk] = payload[:chunk]
-        data[chunk:chunk + 10000] = payload[chunk:chunk + 10000]
+        data[chunk : chunk + 10000] = payload[chunk : chunk + 10000]
         (parts / "data").write_bytes(bytes(data))
 
         progress = [chunk, 10000] + [0] * (chunks - 2)
-        state_payload = (
-            state if state is not None
-            else {"version": 1, "progress": progress}
-        )
-        (parts / "state.json").write_text(
-            json.dumps(state_payload), encoding="utf-8"
-        )
+        state_payload = state if state is not None else {"version": 1, "progress": progress}
+        (parts / "state.json").write_text(json.dumps(state_payload), encoding="utf-8")
         return chunk, chunks
 
     def test_parallel_resume_reuses_completed_and_partial_chunks(self):
@@ -637,7 +605,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             with DownloadManager("performance", 4, verbose=False) as manager:
                 manager.download(server.url("/file"), output)
             self.assertEqual(output.read_bytes(), payload)
-            self.assertEqual(server.state.range_requests, chunks - 1)
+            self.assertLessEqual(server.state.range_requests, chunks - 1)
             self.assertEqual(server.state.bytes_sent, len(payload) - chunk - 10000)
             self.assertFalse(Path(str(output) + ".parts").exists())
 
@@ -660,12 +628,9 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
             {"version": 1, "progress": [-5] + [0] * 11},
         ]
         for bad_state in bad_states:
-            with LocalFileServer(data=payload) as server, \
-                    tempfile.TemporaryDirectory() as tmp:
+            with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "etat-invalide.bin"
-                self._prepare_parallel_resume(
-                    server, output, payload, state=bad_state
-                )
+                self._prepare_parallel_resume(server, output, payload, state=bad_state)
                 with DownloadManager("performance", 4, verbose=False) as manager:
                     manager.download(server.url("/file"), output)
                 self.assertEqual(output.read_bytes(), payload)
@@ -673,8 +638,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_parallel_resume_incoherent_range_recovers(self):
         payload = make_payload(3 * 1024 * 1024)
-        with LocalFileServer(data=payload, wrong_range_start=True) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, wrong_range_start=True) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "reprise-par-fausse.bin"
             self._prepare_parallel_resume(server, output, payload)
             with DownloadManager("performance", 2, verbose=False) as manager:
@@ -684,8 +648,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
     def test_truncated_partial_responses_are_continued(self):
         payload = make_payload(1024 * 1024)
-        with LocalFileServer(data=payload, max_range_length=64 * 1024) as server, \
-                tempfile.TemporaryDirectory() as tmp:
+        with LocalFileServer(data=payload, max_range_length=64 * 1024) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "tronque.bin"
             with DownloadManager("performance", 4, verbose=False) as manager:
                 manager.retries = 0
@@ -716,7 +679,7 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
         payload = make_payload(2 * 1024 * 1024)
         with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "disque.bin"
-            with patch("download.manager.disk_info", return_value={"free": 1024}):
+            with patch("fastnet.download.manager.disk_info", return_value={"free": 1024}):
                 with DownloadManager("performance", verbose=False) as manager:
                     with self.assertRaises(DownloadError) as context:
                         manager.download(server.url("/file"), output)
@@ -726,12 +689,14 @@ class DownloadManagerIntegrationTests(unittest.TestCase):
 
 
 class CommandLineTests(unittest.TestCase):
-
     def run_main(self, argv):
         output = io.StringIO()
-        with patch.object(fastnet_main.sys, "argv", argv), \
-                contextlib.redirect_stdout(output):
-            code = fastnet_main.main()
+        with (
+            patch.object(cli.sys, "argv", argv),
+            contextlib.redirect_stdout(output),
+            contextlib.redirect_stderr(output),
+        ):
+            code = cli.main()
         return code, output.getvalue()
 
     def test_help_and_errors(self):
@@ -775,33 +740,45 @@ class CommandLineTests(unittest.TestCase):
 
         with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "cli.bin"
-            code, text = self.run_main([
-                "main.py", "download", server.url("/file"), str(output),
-                "performance", "--connections", "2", "--sha256", digest,
-            ])
+            code, text = self.run_main(
+                [
+                    "main.py",
+                    "download",
+                    server.url("/file"),
+                    str(output),
+                    "performance",
+                    "--connections",
+                    "2",
+                    "--sha256",
+                    digest,
+                ]
+            )
             self.assertEqual(code, 0, text)
             self.assertEqual(output.read_bytes(), payload)
             self.assertIn("Fichier enregistré", text)
 
             missing = Path(tmp) / "absent.bin"
-            code, text = self.run_main([
-                "main.py", "download", server.url("/missing"), str(missing),
-                "performance",
-            ])
+            code, text = self.run_main(
+                [
+                    "main.py",
+                    "download",
+                    server.url("/missing"),
+                    str(missing),
+                    "performance",
+                ]
+            )
             self.assertEqual(code, 1)
             self.assertIn("ERREUR", text)
             self.assertFalse(missing.exists())
 
-    def test_extract_options_does_not_swallow_mode(self):
-        argv = ["main.py", "download", "u", "f", "--connections", "4", "eco", "--sha256", "a" * 64]
-        connections, digest = fastnet_main.extract_options(argv)
-        self.assertEqual(connections, 4)
-        self.assertEqual(digest, "a" * 64)
-        self.assertEqual(argv, ["main.py", "download", "u", "f", "eco"])
+    def test_options_can_surround_mode(self):
+        args = cli.build_parser("download").parse_intermixed_args(
+            ["u", "f", "--connections", "4", "eco", "--sha256", "A" * 64]
+        )
+        self.assertEqual((args.connections, args.mode, args.sha256), (4, "eco", "a" * 64))
 
 
 class DaemonTests(unittest.TestCase):
-
     class FakeEngine:
         def __init__(self, result):
             self.result = result
@@ -840,10 +817,12 @@ class DaemonTests(unittest.TestCase):
             log_file = Path(tmp) / "journal.jsonl"
             pid_file = Path(tmp) / "fastnet.pid"
 
-            with patch.object(daemon, "FastNetEngine", return_value=fake), \
-                    patch.object(daemon, "LOG_FILE", log_file), \
-                    patch.object(daemon, "PID_FILE", pid_file), \
-                    contextlib.redirect_stdout(io.StringIO()) as output:
+            with (
+                patch.object(daemon, "FastNetEngine", return_value=fake),
+                patch.object(daemon, "LOG_FILE", log_file),
+                patch.object(daemon, "PID_FILE", pid_file),
+                contextlib.redirect_stdout(io.StringIO()) as output,
+            ):
                 daemon.run(interval=0, cycles=2, screen=False, log=True, manage_pid=True)
 
             lines = log_file.read_text(encoding="utf-8").strip().splitlines()
