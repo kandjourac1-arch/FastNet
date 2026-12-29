@@ -1,0 +1,48 @@
+{
+  "label": "avant corrections (code d'origine)",
+  "size_mib": 8.0,
+  "per_connection_limit_mib_s": 2.0,
+  "server_max_parallel_requests": 1,
+  "results": [
+    {
+      "mode": "eco",
+      "connections": null,
+      "seconds": 4.031,
+      "bytes": 8388608,
+      "mib_per_s": 1.985,
+      "gain_vs_1_conn_pct": 0.9
+    },
+    {
+      "mode": "balanced",
+      "connections": null,
+      "seconds": 4.256,
+      "bytes": 8388608,
+      "mib_per_s": 1.88,
+      "gain_vs_1_conn_pct": -4.5
+    },
+    {
+      "mode": "performance",
+      "connections": null,
+      "seconds": 4.007,
+      "bytes": 8388608,
+      "mib_per_s": 1.997,
+      "gain_vs_1_conn_pct": 1.5
+    },
+    {
+      "mode": "auto",
+      "connections": null,
+      "seconds": 4.048,
+      "bytes": 8388608,
+      "mib_per_s": 1.976,
+      "gain_vs_1_conn_pct": 0.4
+    },
+    {
+      "mode": "performance",
+      "connections": 1,
+      "seconds": 4.066,
+      "bytes": 8388608,
+      "mib_per_s": 1.968,
+      "gain_vs_1_conn_pct": 0.0
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "label": "apres corrections - mesure 1",
+  "size_mib": 8.0,
+  "per_connection_limit_mib_s": 2.0,
+  "server_max_parallel_requests": 8,
+  "results": [
+    {
+      "mode": "eco",
+      "resolved_mode": "eco",
+      "connections": null,
+      "seconds": 2.529,
+      "bytes": 8388608,
+      "mib_per_s": 3.163,
+      "gain_vs_1_conn_pct": 58.6
+    },
+    {
+      "mode": "balanced",
+      "resolved_mode": "balanced",
+      "connections": null,
+      "seconds": 1.307,
+      "bytes": 8388608,
+      "mib_per_s": 6.12,
+      "gain_vs_1_conn_pct": 206.9
+    },
+    {
+      "mode": "performance",
+      "resolved_mode": "performance",
+      "connections": null,
+      "seconds": 0.606,
+      "bytes": 8388608,
+      "mib_per_s": 13.201,
+      "gain_vs_1_conn_pct": 562.0
+    },
+    {
+      "mode": "auto",
+      "resolved_mode": "performance",
+      "connections": null,
+      "seconds": 0.614,
+      "bytes": 8388608,
+      "mib_per_s": 13.021,
+      "gain_vs_1_conn_pct": 553.0
+    },
+    {
+      "mode": "performance",
+      "resolved_mode": "performance",
+      "connections": 1,
+      "seconds": 4.012,
+      "bytes": 8388608,
+      "mib_per_s": 1.994,
+      "gain_vs_1_conn_pct": 0.0
+    }
+  ]
+}

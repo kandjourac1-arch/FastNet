@@ -1,0 +1,53 @@
+{
+  "label": "apres corrections - fichier 64 MiB, 8 MiB/s par connexion - mesure 1",
+  "size_mib": 64.0,
+  "per_connection_limit_mib_s": 8.0,
+  "server_max_parallel_requests": 8,
+  "results": [
+    {
+      "mode": "eco",
+      "resolved_mode": "eco",
+      "connections": null,
+      "seconds": 4.965,
+      "bytes": 67108864,
+      "mib_per_s": 12.891,
+      "gain_vs_1_conn_pct": 61.4
+    },
+    {
+      "mode": "balanced",
+      "resolved_mode": "balanced",
+      "connections": null,
+      "seconds": 2.662,
+      "bytes": 67108864,
+      "mib_per_s": 24.042,
+      "gain_vs_1_conn_pct": 201.1
+    },
+    {
+      "mode": "performance",
+      "resolved_mode": "performance",
+      "connections": null,
+      "seconds": 2.379,
+      "bytes": 67108864,
+      "mib_per_s": 26.901,
+      "gain_vs_1_conn_pct": 236.9
+    },
+    {
+      "mode": "auto",
+      "resolved_mode": "performance",
+      "connections": null,
+      "seconds": 1.759,
+      "bytes": 67108864,
+      "mib_per_s": 36.391,
+      "gain_vs_1_conn_pct": 355.7
+    },
+    {
+      "mode": "performance",
+      "resolved_mode": "performance",
+      "connections": 1,
+      "seconds": 8.015,
+      "bytes": 67108864,
+      "mib_per_s": 7.985,
+      "gain_vs_1_conn_pct": 0.0
+    }
+  ]
+}

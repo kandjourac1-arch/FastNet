@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetBoost</title>
+<style>
+:root {
+  --bg: #0B1220; --card: #131C2E; --bord: #24304A; --txt: #E8EEF9;
+  --sec: #9FB0CC; --acc: #35D0A5; --warn: #FFB454; --err: #FF6B6B;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--txt);
+  font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+.top {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+  padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--bord);
+}
+.top h1 { margin: 0; font-size: 32px; }
+.sec { color: var(--sec); margin: 8px 0; }
+.etat { text-align: right; }
+.etat p { margin: 8px 0 0; }
+.pill { display: inline-block; padding: 8px 16px; border: 1px solid var(--bord); border-radius: 999px; }
+.card {
+  background: var(--card); border: 1px solid var(--bord); border-radius: 12px;
+  padding: 24px; margin-bottom: 24px;
+}
+.card h2 { margin: 0 0 8px; font-size: 22px; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card p { margin: 8px 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  .etat { text-align: left; }
+}
+.big { font-size: 40px; font-weight: 700; margin: 8px 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.err { color: var(--err); }
+button {
+  font: inherit; font-weight: 600; border: 0; border-radius: 12px;
+  padding: 12px 24px; background: var(--acc); color: #06121A; cursor: pointer;
+}
+button.secondary { background: transparent; color: var(--txt); border: 1px solid var(--bord); }
+button:disabled { opacity: .5; cursor: wait; }
+select {
+  font: inherit; background: var(--bg); color: var(--txt);
+  border: 1px solid var(--bord); border-radius: 12px; padding: 12px;
+}
+button:focus-visible, select:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.verdict {
+  border-left: 4px solid var(--acc); background: var(--bg); border-radius: 12px;
+  padding: 16px; font-size: 18px; margin-top: 16px;
+}
+.verdict.warn { border-left-color: var(--warn); }
+.verdict.error { border-left-color: var(--err); }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 420px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+ol.journal { max-height: 320px; overflow: auto; padding-left: 24px; margin: 0; }
+ol.journal li.err { color: var(--err); }
+.fin {
+  position: fixed; inset: 0; background: var(--bg); display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.fin[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>NetBoost</h1>
+      <p class="sec">Diagnostic et réglages de votre connexion Internet</p>
+    </div>
+    <div class="etat">
+      <span id="pill" class="pill">Connexion : non analysée</span>
+      <p id="carte" class="sec">Carte active : chargement...</p>
+    </div>
+    <button id="btnQuit" class="secondary" type="button">Quitter</button>
+  </header>
+  <p id="globalErr" class="err" role="alert"></p>
+
+  <section class="card" aria-labelledby="hDiag">
+    <h2 id="hDiag">Diagnostic</h2>
+    <p class="sec">Un logiciel ne peut pas dépasser le débit vendu par votre fournisseur. NetBoost réduit les pertes, les délais et les réglages défavorables.</p>
+    <div class="actions"><button id="btnAnalyse" type="button">Analyser ma connexion</button></div>
+    <ol id="progress" class="sec"></ol>
+    <div id="verdict" class="verdict" aria-live="polite" hidden></div>
+    <div id="details"></div>
+    <p id="diagErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hDebit">
+    <h2 id="hDebit">Test de débit</h2>
+    <p class="sec">Le test télécharge un fichier depuis speed.cloudflare.com directement dans votre navigateur.</p>
+    <div class="actions">
+      <label for="sizeSel">Taille du fichier</label>
+      <select id="sizeSel">
+        <option value="1" selected>1 Mo</option>
+        <option value="5">5 Mo</option>
+        <option value="10">10 Mo</option>
+      </select>
+      <button id="btnSpeed" type="button">Lancer le test de débit</button>
+    </div>
+    <p id="forfait" class="sec">Ce test consomme 1 Mo de votre forfait.</p>
+    <div id="speedResult" class="big">—</div>
+    <p id="speedDetail" class="sec"></p>
+    <p id="speedErr" class="err" role="alert"></p>
+  </section>
+
+  <section aria-labelledby="hReg">
+    <h2 id="hReg">Réglages</h2>
+    <p class="sec">Aucun réglage ne dépasse le débit vendu par votre fournisseur. Vérifiez l'effet réel dans « Avant / après ».</p>
+    <div class="grid">
+
+      <article class="card">
+        <h3>Serveur DNS</h3>
+        <p><strong>Ce qu'il fait :</strong> choisit les serveurs qui traduisent les noms de sites en adresses.</p>
+        <p><strong>Gain réaliste :</strong> quelques millisecondes par nouveau site visité. Aucun gain de débit.</p>
+        <p><strong>État actuel :</strong> <span id="stDns">chargement...</span></p>
+        <label for="dnsSel">Choix du DNS</label>
+        <select id="dnsSel">
+          <option value="auto">Automatique (fourni par la box)</option>
+          <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+          <option value="google">Google (8.8.8.8)</option>
+          <option value="quad9">Quad9 (9.9.9.9)</option>
+        </select>
+        <div class="actions"><button id="btnDns" type="button">Appliquer ce DNS</button></div>
+      </article>
+
+      <article class="card">
+        <h3>Vider le cache DNS</h3>
+        <p><strong>Ce qu'il fait :</strong> efface le cache DNS de Windows.</p>
+        <p><strong>Gain réaliste :</strong> aucun gain permanent. Utile si un site ne s'affiche plus correctement.</p>
+        <p><strong>État actuel :</strong> action ponctuelle.</p>
+        <div class="actions"><button id="btnFlush" type="button">Vider le cache</button></div>
+      </article>
+
+      <article class="card">
+        <h3>Autotuning TCP</h3>
+        <p><strong>Ce qu'il fait :</strong> règle l'ajustement automatique de la fenêtre TCP sur « normal », valeur Windows par défaut.</p>
+        <p><strong>Gain réaliste :</strong> nul si déjà sur « normal ». Utile seulement s'il est réglé sur « restricted » ou « disabled ».</p>
+        <p><strong>État actuel :</strong> <span id="stTcp">chargement...</span></p>
+        <div class="actions"><button id="btnTcp" type="button">Remettre TCP sur normal</button></div>
+      </article>
+
+      <article class="card">
+        <h3>Performances Wi-Fi</h3>
+        <p><strong>Ce qu'il fait :</strong> désactive l'économie d'énergie de la carte Wi-Fi, sur secteur et sur batterie.</p>
+        <p><strong>Gain réaliste :</strong> latence et débit Wi-Fi plus stables. Consommation plus élevée sur portable. Sans effet en Ethernet.</p>
+        <p><strong>État actuel :</strong> <span id="stWifi">chargement...</span></p>
+        <div class="actions"><button id="btnWifi" type="button">Activer les performances Wi-Fi</button></div>
+      </article>
+
+      <article class="card">
+        <h3>Partage des mises à jour</h3>
+        <p><strong>Ce qu'il fait :</strong> empêche votre PC d'envoyer des mises à jour Windows à d'autres PC (DODownloadMode = 0).</p>
+        <p><strong>Gain réaliste :</strong> bande passante montante économisée. Aucun effet sur votre débit de téléchargement. Windows Update reste actif.</p>
+        <p><strong>État actuel :</strong> <span id="stUpd">chargement...</span></p>
+        <div class="actions"><button id="btnUpd" type="button">Bloquer le partage</button></div>
+      </article>
+
+      <article class="card">
+        <h3>Réparer la pile réseau</h3>
+        <p><strong>Ce qu'il fait :</strong> réinitialise la pile réseau Winsock (netsh winsock reset).</p>
+        <p><strong>Gain réaliste :</strong> seulement si la pile réseau est abîmée. Aucun gain de débit. Redémarrage obligatoire. La restauration n'annule pas cette action.</p>
+        <p><strong>État actuel :</strong> action ponctuelle.</p>
+        <div class="actions"><button id="btnRepair" type="button">Réparer la pile réseau</button></div>
+      </article>
+
+    </div>
+    <p id="settingsErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hAvant">
+    <h2 id="hAvant">Avant / après</h2>
+    <p class="sec">Première et dernière mesure de cette session. Un gain n'est affiché que si deux mesures ont été faites.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Mesure</th><th>Première</th><th>Dernière</th><th>Évolution</th></tr></thead>
+        <tbody id="beforeAfter"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="hApps">
+    <h2 id="hApps">Applications connectées</h2>
+    <p class="sec">Nombre de connexions ouvertes par application. Ce n'est pas une mesure du débit utilisé.</p>
+    <div class="actions"><button id="btnApps" class="secondary" type="button">Actualiser la liste</button></div>
+    <ol id="appsList"></ol>
+    <p id="appsErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hConseils">
+    <h2 id="hConseils">Conseils sans logiciel</h2>
+    <ul>
+      <li>Rapprochez-vous de la box, sans mur épais entre les deux.</li>
+      <li>Si votre box propose la bande 5 GHz, utilisez-la en Wi-Fi.</li>
+      <li>Un câble Ethernet reste plus stable que le Wi-Fi.</li>
+      <li>Redémarrez la box : débranchez-la 30 secondes, puis rebranchez-la.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="hJournal">
+    <h2 id="hJournal">Journal</h2>
+    <ol id="journal" class="journal"></ol>
+    <p id="restoreErr" class="err" role="alert"></p>
+    <div class="actions"><button id="btnRestore" class="secondary" type="button">Tout restaurer</button></div>
+  </section>
+
+</div>
+
+<div id="fin" class="fin" hidden>
+  <div class="card">
+    <h2>NetBoost est arrêté</h2>
+    <p>Vous pouvez fermer cette fenêtre.</p>
+  </div>
+</div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const MO = 1048576;
+const mesures = {};
+let occupe = false;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, texte, classe) {
+  const n = document.createElement(tag);
+  if (texte !== undefined && texte !== null) n.textContent = texte;
+  if (classe) n.className = classe;
+  return n;
+}
+
+function heure() { return new Date().toLocaleTimeString("fr-FR"); }
+
+function journal(msg, classe) {
+  $("journal").prepend(el("li", heure() + " - " + msg, classe || ""));
+}
+
+function fmtMs(v) { return (v === null || v === undefined) ? "non mesuré" : v.toFixed(1) + " ms"; }
+function fmtPct(v) { return (v === null || v === undefined) ? "non mesuré" : v.toFixed(1) + " %"; }
+function fmtDns(liste) { return (liste && liste.length) ? liste.join(", ") : "automatique (fourni par la box)"; }
+
+function moyenne(valeurs) {
+  const v = valeurs.filter((x) => typeof x === "number");
+  if (!v.length) return null;
+  return Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10;
+}
+
+function enregistrer(cle, valeur) {
+  if (valeur === null || valeur === undefined) return;
+  const m = mesures[cle];
+  if (!m) mesures[cle] = { first: valeur, last: valeur, n: 1 };
+  else { m.last = valeur; m.n += 1; }
+}
+
+function tableau(entetes, lignes) {
+  const wrap = el("div", null, "tablewrap");
+  const t = el("table");
+  const tr = el("tr");
+  entetes.forEach((h) => tr.appendChild(el("th", h)));
+  const thead = el("thead");
+  thead.appendChild(tr);
+  t.appendChild(thead);
+  const tbody = el("tbody");
+  lignes.forEach((l) => {
+    const ligne = el("tr");
+    l.forEach((c) => ligne.appendChild(el("td", c)));
+    tbody.appendChild(ligne);
+  });
+  t.appendChild(tbody);
+  wrap.appendChild(t);
+  return wrap;
+}
+
+async function api(chemin, methode, corps) {
+  const opts = { method: methode || "GET", headers: { "X-Token": TOKEN }, cache: "no-store" };
+  if (corps !== undefined) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(corps);
+  }
+  let rep;
+  try { rep = await fetch(chemin, opts); }
+  catch (e) { throw new Error("Serveur NetBoost injoignable. Relancez NetBoost.bat."); }
+  let json;
+  try { json = await rep.json(); }
+  catch (e) { throw new Error("Réponse invalide du serveur (HTTP " + rep.status + ")."); }
+  if (!json.ok) throw new Error(json.error || "Erreur inconnue.");
+  return json.data;
+}
+
+async function lancerAction(btn, errId, fn) {
+  if (occupe) return;
+  occupe = true;
+  const boutons = Array.from(document.querySelectorAll("button"));
+  const libelles = boutons.map((b) => b.textContent);
+  boutons.forEach((b) => { b.disabled = true; });
+  if (btn) btn.textContent = "En cours...";
+  if (errId) $(errId).textContent = "";
+  try {
+    await fn();
+  } catch (e) {
+    const msg = (e && e.message) ? e.message : String(e);
+    if (errId) $(errId).textContent = msg;
+    else journal("Erreur : " + msg, "err");
+  } finally {
+    boutons.forEach((b, i) => { b.disabled = false; b.textContent = libelles[i]; });
+    occupe = false;
+  }
+}
+
+// ---------- Etat de la carte et des reglages ----------
+
+async function chargerEtat() {
+  const s = await api("/api/status");
+  const rg = s.reglages || {};
+  let txt = "Carte active : " + s.name + " (" + s.type + (s.linkSpeed ? ", " + s.linkSpeed : "") + ")";
+  if (s.signal !== null && s.signal !== undefined) txt += " · Signal Wi-Fi : " + s.signal + " %";
+  $("carte").textContent = txt;
+  $("stDns").textContent = fmtDns(s.dns);
+  $("stTcp").textContent = rg.tcp ? rg.tcp.toLowerCase() : "inconnu";
+  if (rg.wifiAC === null || rg.wifiAC === undefined) {
+    $("stWifi").textContent = "inconnu";
+  } else if (parseInt(rg.wifiAC, 16) === 0) {
+    $("stWifi").textContent = "performances maximales";
+  } else {
+    $("stWifi").textContent = "économie d'énergie active (valeur " + parseInt(rg.wifiAC, 16) + ")";
+  }
+  if (rg.dodm === null || rg.dodm === undefined) {
+    $("stUpd").textContent = "non défini (valeur Windows)";
+  } else if (rg.dodm === 0) {
+    $("stUpd").textContent = "partage vers d'autres PC désactivé";
+  } else {
+    $("stUpd").textContent = "partage actif (valeur " + rg.dodm + ")";
+  }
+  return s;
+}
+
+// ---------- Diagnostic ----------
+
+function verdict(ping, dns) {
+  const box = ping.box;
+  const boxRepond = !!box && box.loss < 100;
+  if (boxRepond && (box.loss > 0 || (box.avg !== null && box.avg > 20))) {
+    return { cls: "warn", court: "Wi-Fi ou câble",
+      text: "Le problème vient probablement du Wi-Fi ou du câble entre votre PC et la box." };
+  }
+  const inet = ping.internet;
+  if (inet.some((t) => (t.avg !== null && t.avg > 150) || t.loss > 2)) {
+    if (!boxRepond && inet.every((t) => t.loss === 100)) {
+      return { cls: "error", court: "aucune réponse",
+        text: "Ni la box ni Internet ne répondent : vérifiez le câble Ethernet et l'état de la box." };
+    }
+    const debut = boxRepond ? "La box répond correctement, mais Internet" : "Internet";
+    return { cls: "warn", court: "fournisseur",
+      text: debut + " est lent ou perd des paquets : le problème vient probablement de votre fournisseur d'accès." };
+  }
+  const actuel = dns.find((d) => d.key === "actuel");
+  const autres = dns.filter((d) => d.key !== "actuel" && d.median !== null);
+  if (actuel && autres.length > 0) {
+    const meilleur = autres.reduce((a, b) => (b.median < a.median ? b : a));
+    if (actuel.median === null) {
+      return { cls: "warn", court: "DNS à changer", dnsKey: meilleur.key,
+        text: "Votre DNS actuel ne répond pas. Le DNS " + meilleur.name + " répond : sélectionnez-le dans Réglages." };
+    }
+    const ecart = actuel.median - meilleur.median;
+    if (ecart >= 20) {
+      return { cls: "warn", court: "DNS à changer", dnsKey: meilleur.key,
+        text: "Le DNS " + meilleur.name + " est " + Math.round(ecart) + " ms plus rapide que votre DNS actuel : sélectionnez-le dans Réglages." };
+    }
+  }
+  return { cls: "ok", court: "saine", text: "La connexion est saine." };
+}
+
+function afficherDiagnostic(ping, dns) {
+  const v = verdict(ping, dns);
+  enregistrer("ping", moyenne(ping.internet.map((t) => t.avg)));
+  enregistrer("gigue", moyenne(ping.internet.map((t) => t.jitter)));
+  enregistrer("perte", moyenne(ping.internet.map((t) => t.loss)));
+  const actuel = dns.find((d) => d.key === "actuel");
+  if (actuel) enregistrer("dns", actuel.median);
+
+  const box = $("verdict");
+  box.textContent = v.text;
+  box.className = "verdict " + v.cls;
+  box.hidden = false;
+  $("pill").textContent = "Connexion : " + v.court;
+  if (v.dnsKey) $("dnsSel").value = v.dnsKey;
+
+  const d = $("details");
+  d.replaceChildren();
+  const lignesPing = [];
+  if (ping.box) {
+    lignesPing.push([ping.box.name + " (" + ping.box.ip + ")", fmtMs(ping.box.avg), fmtMs(ping.box.jitter), fmtPct(ping.box.loss)]);
+  }
+  ping.internet.forEach((t) => lignesPing.push([t.name, fmtMs(t.avg), fmtMs(t.jitter), fmtPct(t.loss)]));
+  d.appendChild(tableau(["Cible", "Moyenne", "Gigue", "Perte"], lignesPing));
+  if (ping.box && ping.box.loss === 100) {
+    d.appendChild(el("p", "La box ne répond à aucun ping : elle bloque probablement les pings. Elle est ignorée dans le verdict.", "sec"));
+  }
+  const lignesDns = dns.map((x) => [
+    x.name + " (" + x.ip + ")",
+    x.median === null ? "pas de réponse" : fmtMs(x.median),
+    x.failures + " sur 5"
+  ]);
+  d.appendChild(tableau(["Serveur DNS", "Médiane", "Échecs"], lignesDns));
+
+  renduAvantApres();
+  journal("Analyse : " + v.text);
+}
+
+async function analyser() {
+  const etapes = $("progress");
+  etapes.replaceChildren();
+  $("verdict").hidden = true;
+  $("details").replaceChildren();
+  const ajouter = (t) => etapes.appendChild(el("li", t));
+  await lancerAction($("btnAnalyse"), "diagErr", async () => {
+    ajouter("1/3 Lecture de la carte et de la box...");
+    await chargerEtat();
+    ajouter("Carte lue.");
+    ajouter("2/3 Ping vers la box, 1.1.1.1 et 8.8.8.8 (10 pings chacun, 30 secondes au maximum)...");
+    const ping = await api("/api/ping");
+    ajouter("Ping terminé.");
+    ajouter("3/3 Test des serveurs DNS (5 sites chacun)...");
+    const dns = await api("/api/dnstest");
+    ajouter("Test DNS terminé.");
+    afficherDiagnostic(ping, dns);
+  });
+}
+
+// ---------- Avant / apres ----------
+
+const LIGNES_AVANT = [
+  { cle: "ping", nom: "Ping Internet", unite: "ms", bon: "bas" },
+  { cle: "gigue", nom: "Gigue", unite: "ms", bon: "bas" },
+  { cle: "perte", nom: "Perte de paquets", unite: "%", bon: "bas" },
+  { cle: "dns", nom: "DNS actuel", unite: "ms", bon: "bas" },
+  { cle: "debit", nom: "Débit de téléchargement", unite: "Mbit/s", bon: "haut" }
+];
+
+function renduAvantApres() {
+  const corps = $("beforeAfter");
+  corps.replaceChildren();
+  LIGNES_AVANT.forEach((l) => {
+    const m = mesures[l.cle];
+    const tr = el("tr");
+    tr.appendChild(el("td", l.nom + " (" + l.unite + ")"));
+    tr.appendChild(el("td", m ? m.first.toFixed(1) : "non mesuré"));
+    tr.appendChild(el("td", m ? m.last.toFixed(1) : "non mesuré"));
+    let evo = "—";
+    if (m && m.n >= 2) {
+      const diff = m.last - m.first;
+      if (Math.abs(diff) < 0.05) {
+        evo = "Aucun changement mesuré";
+      } else {
+        const mieux = l.bon === "haut" ? diff > 0 : diff < 0;
+        evo = (mieux ? "Mieux" : "Moins bien") + " de " + Math.abs(diff).toFixed(1) + " " + l.unite;
+      }
+    } else if (m) {
+      evo = "Une seule mesure : pas de comparaison";
+    }
+    tr.appendChild(el("td", evo));
+    corps.appendChild(tr);
+  });
+}
+
+// ---------- Test de debit ----------
+
+function majForfait() {
+  $("forfait").textContent = "Ce test consomme " + $("sizeSel").value + " Mo de votre forfait.";
+}
+
+async function testerDebit() {
+  const mo = parseInt($("sizeSel").value, 10);
+  await lancerAction($("btnSpeed"), "speedErr", async () => {
+    $("speedResult").textContent = "Test en cours...";
+    $("speedDetail").textContent = "";
+    try {
+      const t0 = performance.now();
+      let rep;
+      try {
+        rep = await fetch("https://speed.cloudflare.com/__down?bytes=" + (mo * MO), { cache: "no-store" });
+      } catch (e) {
+        throw new Error("Test impossible : speed.cloudflare.com n'est pas joignable (" + e.message + "). Aucun résultat n'est affiché.");
+      }
+      if (!rep.ok) {
+        throw new Error("Le test a échoué (HTTP " + rep.status + "). Aucun résultat n'est affiché.");
+      }
+      const octets = (await rep.arrayBuffer()).byteLength;
+      const secondes = (performance.now() - t0) / 1000;
+      if (octets === 0 || secondes <= 0) {
+        throw new Error("Mesure invalide. Relancez le test.");
+      }
+      const mbit = octets * 8 / secondes / 1000000;
+      $("speedResult").textContent = mbit.toFixed(1) + " Mbit/s";
+      $("speedDetail").textContent = "Soit " + (octets / secondes / MO).toFixed(2) + " Mo/s : " +
+        (octets / MO).toFixed(1) + " Mo reçus en " + secondes.toFixed(1) + " s.";
+      enregistrer("debit", Math.round(mbit * 10) / 10);
+      renduAvantApres();
+      journal("Test de débit : " + mbit.toFixed(1) + " Mbit/s (" + mo + " Mo).");
+    } catch (e) {
+      $("speedResult").textContent = "—";
+      throw e;
+    }
+  });
+}
+
+// ---------- Reglages ----------
+
+function reglage(btnId, chemin, nom, resume, confirmation) {
+  $(btnId).addEventListener("click", () => {
+    if (occupe) return;
+    if (confirmation && !confirm(confirmation)) return;
+    lancerAction($(btnId), "settingsErr", async () => {
+      const r = await api(chemin, "POST");
+      journal(nom + " : " + resume(r));
+      await chargerEtat();
+    });
+  });
+}
+
+function appliquerDns() {
+  if (occupe) return;
+  const sel = $("dnsSel");
+  const choix = sel.value;
+  const libelle = sel.options[sel.selectedIndex].textContent;
+  lancerAction($("btnDns"), "settingsErr", async () => {
+    const r = await api("/api/dns", "POST", { value: choix });
+    journal("DNS réglé sur " + libelle + ". Valeur relue : " + fmtDns(r.dns));
+    await chargerEtat();
+  });
+}
+
+function toutRestaurer() {
+  if (occupe) return;
+  if (!confirm("Remettre tous les réglages modifiés à leur valeur d'origine (backup.json) ?\n\nLe vidage du cache DNS et la réparation de la pile réseau ne sont pas annulés.")) return;
+  lancerAction($("btnRestore"), "restoreErr", async () => {
+    const r = await api("/api/restore", "POST");
+    r.items.forEach((it) => {
+      if (it.ok === null) {
+        journal("Restauration " + it.name + " : " + it.expected + ".");
+      } else {
+        journal("Restauration " + it.name + " : attendu " + it.expected + ", relu " + it.actual +
+          (it.ok ? " (OK)" : " (ÉCHEC : vérifiez ce réglage)"), it.ok ? "" : "err");
+      }
+    });
+    await chargerEtat();
+  });
+}
+
+async function chargerApps() {
+  await lancerAction($("btnApps"), "appsErr", async () => {
+    const apps = await api("/api/apps");
+    const ol = $("appsList");
+    ol.replaceChildren();
+    if (!apps.length) ol.appendChild(el("li", "Aucune connexion ouverte."));
+    apps.forEach((a) => ol.appendChild(el("li", a.process + " (PID " + a.pid + ") : " + a.count + " connexions ouvertes")));
+  });
+}
+
+function quitter() {
+  lancerAction($("btnQuit"), "globalErr", async () => {
+    await api("/api/quit", "POST");
+    $("fin").hidden = false;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("btnAnalyse").addEventListener("click", analyser);
+  $("btnSpeed").addEventListener("click", testerDebit);
+  $("sizeSel").addEventListener("change", majForfait);
+  $("btnDns").addEventListener("click", appliquerDns);
+  reglage("btnFlush", "/api/flush", "Cache DNS vidé", (r) => "entrées restantes : " + r.cacheEntries);
+  reglage("btnTcp", "/api/tcp", "Autotuning TCP", (r) => "valeur relue : " + r.autotuning);
+  reglage("btnWifi", "/api/wifipower", "Performances Wi-Fi", (r) =>
+    "valeur relue secteur " + r.ac + ", batterie " + r.dc +
+    (r.maxPerformance ? " (performances maximales)" : " (valeur non attendue)"));
+  reglage("btnUpd", "/api/updates", "Partage des mises à jour", (r) => "DODownloadMode relu : " + r.DODownloadMode);
+  reglage("btnRepair", "/api/repair", "Réparation Winsock", (r) => r.message,
+    "Réparer la pile réseau (netsh winsock reset) ?\n\nUn redémarrage de Windows sera nécessaire. La restauration NE annule PAS cette action.");
+  $("btnRestore").addEventListener("click", toutRestaurer);
+  $("btnApps").addEventListener("click", chargerApps);
+  $("btnQuit").addEventListener("click", quitter);
+  majForfait();
+  renduAvantApres();
+  chargerEtat().catch((e) => { $("carte").textContent = "Carte : " + e.message; });
+});
+</script>
+</body>
+</html>
