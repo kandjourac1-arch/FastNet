@@ -241,6 +241,22 @@ class VariantTests(TempDirCase):
         self.assertIn({"progress"}, [{e["event"]} for e in events])
 
 
+class RefusalTests(TempDirCase):
+    def test_connections_that_work_survive_a_429(self):
+        # Le serveur accepte 4 connexions sur 8 : les 4 acceptées continuent.
+        payload = make_payload(6 * MIB)
+        with (
+            LocalFileServer(data=payload, rate=MIB, max_parallel=4, fail_status=429, retry_after=None) as server,
+            manager("performance", None) as m,
+        ):
+            m.download(server.url(), self.output)
+            state = server.state
+            # Aucun octet n'est redemandé, au tampon réseau près.
+            self.assertLess(state.bytes_sent, len(payload) * 1.1)
+            self.assertLess(m.metrics.snapshot()["retries"], 5)
+        self.assertEqual(self.output.read_bytes(), payload)
+
+
 class DurabilityTests(TempDirCase):
     def test_state_is_written_after_its_data_is_on_disk(self):
         # Coupure de courant : l'état ne doit jamais promettre des octets

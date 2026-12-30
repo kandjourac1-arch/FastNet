@@ -48,6 +48,13 @@ class ControllerTests(unittest.TestCase):
         simulate(controller, clock, lambda n: min(n, 8) * MIB, 4)
         self.assertEqual(controller.target, 8)
 
+    def test_refusal_during_a_probe_returns_to_the_previous_value(self):
+        controller, clock = self.make()
+        simulate(controller, clock, lambda n: n * MIB, 0.6)
+        self.assertEqual(controller.target, 8)
+        controller.on_congestion()
+        self.assertEqual(controller.target, 4)
+
     def test_does_not_oscillate_on_noisy_plateau(self):
         for seed in range(20):
             controller, clock = self.make()

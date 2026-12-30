@@ -18,6 +18,8 @@ class AdaptiveController:
     GAIN_FLOOR = 0.10
     HOLD_MIN = 5.0
     HOLD_MAX = 60.0
+    # Temps laissé à une connexion en trop pour finir sa requête.
+    GRACE = 3.0
 
     def __init__(
         self,
@@ -41,6 +43,7 @@ class AdaptiveController:
         self._last_cut = float("-inf")
         self._ttfb = 0.0
         self._bytes = 0
+        self._changed = clock()
         self._window_start: float | None = None
         self.history: list[tuple[int, str]] = [(start, "départ")]
 
@@ -54,6 +57,10 @@ class AdaptiveController:
 
     def pause_remaining(self) -> float:
         return max(0.0, self._pause_until - self._clock())
+
+    def settled(self) -> bool:
+        """Vrai si la cible n'a pas changé depuis ``GRACE`` secondes."""
+        return self._clock() - self._changed >= self.GRACE
 
     def on_bytes(self, amount: int) -> None:
         with self._lock:
@@ -76,7 +83,13 @@ class AdaptiveController:
                 return
             self._last_cut = now
             self._slow_start = False
-            self._baseline = None
+            probe, self._baseline = self._baseline, None
+            if probe is not None:
+                # Refus pendant un essai : le nombre précédent convenait.
+                self._hold_until = now + self._hold
+                self._hold = min(self.HOLD_MAX, self._hold * 2)
+                self._set(probe[0], "congestion")
+                return
             self._hold_until = now + self.HOLD_MIN
             self._set(max(1, self._target // 2), "congestion")
 
@@ -133,6 +146,7 @@ class AdaptiveController:
     def _set(self, value: int, reason: str) -> None:
         if value != self._target:
             self._target = value
+            self._changed = self._clock()
             self.history.append((value, reason))
         self._bytes = 0
         self._window_start = self._clock() + self._settle()

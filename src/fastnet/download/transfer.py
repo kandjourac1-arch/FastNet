@@ -40,6 +40,8 @@ STATE_SAVE_INTERVAL = 1.0
 # octet devient alors négligeable, même avec un RTT élevé.
 REQUEST_SECONDS = 3.0
 
+FIRST_RETRY = 0.5
+
 _DISK_ERRNOS = {errno.ENOSPC, errno.EDQUOT if hasattr(errno, "EDQUOT") else errno.ENOSPC, errno.EFBIG, errno.EROFS}
 
 
@@ -156,6 +158,8 @@ class ParallelTransfer:
         self.error: BaseException | None = None
         self._error_lock = threading.Lock()
         self._incoherent = 0
+        self._alive = 0
+        self._alive_lock = threading.Lock()
         self.plan = SegmentPlan(size, chunk, self._resume())
         start = workers if manager.connections or manager.mode != "auto" else min(manager.start, workers)
         self.controller = AdaptiveController(start, workers, explore=manager.mode == "auto")
@@ -221,19 +225,17 @@ class ParallelTransfer:
     # ------------------------------------------------------- supervision
 
     def run(self) -> None:
-        threads: dict[int, threading.Thread] = {}
+        threads: list[threading.Thread] = []
         saver = threading.Thread(target=self._save_loop, daemon=True, name="fastnet-état")
         saver.start()
         try:
             while not self.stop.is_set() and not self.plan.finished:
                 target = self.controller.tick()
-                for index in range(target):
-                    thread = threads.get(index)
-                    if thread is None or not thread.is_alive():
-                        threads[index] = threading.Thread(
-                            target=self._work, args=(index,), daemon=True, name=f"fastnet-{index}"
-                        )
-                        threads[index].start()
+                threads = [thread for thread in threads if thread.is_alive()]
+                while self._join(target):
+                    thread = threading.Thread(target=self._work, daemon=True, name="fastnet-connexion")
+                    threads.append(thread)
+                    thread.start()
                 self.manager.connections_now = target
                 self.wake.wait(0.05)
                 self.wake.clear()
@@ -242,7 +244,7 @@ class ParallelTransfer:
             raise
         finally:
             self.stop.set()
-            for thread in threads.values():
+            for thread in threads:
                 # Une lecture réseau bloquée se terminera à son propre délai.
                 thread.join(timeout=2.0)
             saver.join()
@@ -265,13 +267,34 @@ class ParallelTransfer:
 
     # ------------------------------------------------------- travailleur
 
-    def _work(self, index: int) -> None:
+    def _join(self, target: int) -> bool:
+        with self._alive_lock:
+            if self._alive >= target:
+                return False
+            self._alive += 1
+            return True
+
+    def _leave(self, busy: bool = False) -> bool:
+        """Vrai si cette connexion est en trop et doit s'arrêter.
+
+        Une connexion qui reçoit (``busy``) garde sa place un moment : lors
+        d'un refus, ce sont celles qui échouent qui partent, pas les autres.
+        """
+        with self._alive_lock:
+            if self._alive <= self.controller.target or (busy and not self.controller.settled()):
+                return False
+            self._alive -= 1
+            return True
+
+    def _work(self) -> None:
         failures = 0
         rate = 0.0
         output: PositionalFile | None = None
         try:
             output = PositionalFile(self.data)
-            while not self.stop.is_set() and index < self.controller.target:
+            while not self.stop.is_set():
+                if self._leave():
+                    return
                 pause = self.controller.pause_remaining()
                 if pause:
                     self.stop.wait(min(pause, 0.25))
@@ -289,13 +312,15 @@ class ParallelTransfer:
                 started = time.perf_counter()
                 before = segment.pos
                 try:
-                    self._fetch(segment, output, index)
+                    if not self._fetch(segment, output):
+                        return
                     failures = 0
                 except (requests.RequestException, OSError, DownloadError) as error:
                     if segment.pos > before:
                         failures = 0
                     failures += 1
-                    self._handle(error, failures)
+                    if not self._handle(error, failures):
+                        return
                 finally:
                     elapsed = time.perf_counter() - started
                     if elapsed > 0 and segment.pos > before:
@@ -308,10 +333,10 @@ class ParallelTransfer:
             if output is not None:
                 output.close()
 
-    def _handle(self, error: BaseException, failures: int) -> None:
-        """Décide : abandon, ou attente avant une nouvelle tentative."""
+    def _handle(self, error: BaseException, failures: int) -> bool:
+        """Abandonne, attend avant de réessayer, ou renvoie faux : connexion en trop."""
         if self.stop.is_set():
-            return
+            return False
         if isinstance(error, OSError) and not isinstance(error, requests.RequestException):
             if disk_failure(error):
                 raise DiskError("Disque plein pendant le téléchargement.") from error
@@ -325,15 +350,23 @@ class ParallelTransfer:
         if congestion:
             self.controller.on_congestion(delay)
         self.manager.metrics.error()
+        if congestion and self._leave():
+            return False
         if failures > self.manager.retries:
             raise error
         self.manager.metrics.retry()
         if delay is None:
-            delay = min(self.manager.retry_base_delay * 2 ** (failures - 1), 15) * random.uniform(0.75, 1.0)
+            # Un premier échec est souvent passager : on revient vite. Ensuite,
+            # l'attente double, pour laisser passer une vraie coupure.
+            base = self.manager.retry_base_delay
+            delay = min(FIRST_RETRY, base) if failures == 1 else min(base * 2 ** (failures - 1), 15)
+            delay *= random.uniform(0.75, 1.0)
         self.manager.say(f"Nouvelle tentative dans {delay:.1f} s ({type(error).__name__}).")
         self.stop.wait(delay)
+        return True
 
-    def _fetch(self, segment: Segment, output: PositionalFile, index: int) -> None:
+    def _fetch(self, segment: Segment, output: PositionalFile) -> bool:
+        """Télécharge le segment ; faux si la connexion doit s'arrêter."""
         while segment.pos < segment.end and not self.stop.is_set():
             begin, end = segment.pos, segment.end - 1
             headers = {"Range": f"bytes={begin}-{end}"}
@@ -345,10 +378,12 @@ class ParallelTransfer:
             with self.manager.request("GET", self.url, headers=headers, stream=True) as response:
                 self._check(response, begin, end)
                 self.controller.on_first_byte(time.perf_counter() - started)
-                if not self._store(response, segment, output, index):
-                    return
+                outcome = self._store(response, segment, output)
+            if outcome is not None:
+                return outcome
             if segment.pos == begin and not self.stop.is_set():
                 raise DownloadError(f"Réponse vide à la position {begin}.")
+        return not self.stop.is_set()
 
     def _check(self, response: requests.Response, begin: int, end: int) -> None:
         if response.status_code != 206:
@@ -375,23 +410,23 @@ class ParallelTransfer:
             kind = RangeUnsupported if repeated or self.manager.retries < 1 else DownloadError
             raise kind(f"Content-Range incohérent : {response.headers.get('Content-Range')!r}.")
 
-    def _store(self, response: requests.Response, segment: Segment, output: PositionalFile, index: int) -> bool:
-        """Écrit le corps ; faux si la connexion doit s'arrêter là."""
+    def _store(self, response: requests.Response, segment: Segment, output: PositionalFile) -> bool | None:
+        """Écrit le corps. Vrai : segment fini ; faux : arrêt ; ``None`` : corps épuisé."""
         for block in response.iter_content(CHUNK_SIZE):
             if self.stop.is_set():
                 return False
             allowed = self.plan.reserve(segment, len(block))
             if not allowed:
-                return False
+                return True
             output.write(block[:allowed], segment.pos)
             self.plan.commit(segment, allowed)
             self.controller.on_bytes(allowed)
             self.manager.progress(allowed)
             if self.manager.limiter:
                 self.manager.limiter.consume(allowed)
-            if index >= self.controller.target:
+            if self._leave(busy=True):
                 return False
-        return True
+        return None
 
 
 def _load(path: Path) -> Any:
