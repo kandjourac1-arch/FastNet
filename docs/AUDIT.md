@@ -139,6 +139,9 @@ Référence avant travaux : 51 tests réussis (le premier audit en annonçait 48
 - Le mode `performance` était 28 % plus lent qu'avant sur 8 Mio : la synchronisation du disque se faisait en une fois, à la fin. Elle est maintenant répartie pendant le transfert, mais garde un coût de 0,15 à 0,3 s par fichier sur cette machine : c'est le prix d'un fichier réellement écrit.
 - Le serveur de test simulait mal la ligne partagée : il pénalisait une connexion seule, ce qui inventait un gain de 30 % là où aucun n'est possible. Corrigé avant toute publication de chiffres.
 
+- Sur une ligne très lente, `auto` décidait sur deux ou trois blocs de 64 Kio et prenait le bruit pour un gain : jusqu'à 7 connexions, 6 % de données en trop et 7 % de temps en plus (simulation à 80 Ko/s, 5 essais). Il attend maintenant 512 Kio. Preuve : `test_very_slow_line_is_not_probed_on_a_few_blocks`.
+- Ce défaut avait d'abord été annoncé comme bien plus grave (2 à 3 fois plus lent), d'après des essais sur le partage 4G. Ces essais portaient sur un fichier de 1 000 000 octets, sous le seuil de découpage de 1 Mio : tous utilisaient une seule connexion. L'écart venait de la ligne.
+
 ### 6.3 Test retiré
 
 Le test de `ParallelDownloader` a disparu avec cette classe. Le découpage, l'arrêt sur erreur et la limite de connexions sont couverts par `tests/test_scheduler.py` et `tests/test_protocol.py`.

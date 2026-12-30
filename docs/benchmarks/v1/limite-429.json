@@ -2,11 +2,11 @@
  "schema": "fastnet.benchmark/1",
  "scenario": "limite-429",
  "title": "8 Mio, 2 Mio/s par connexion, refus 429 au-delà de 4 connexions",
- "date": "2026-12-30T00:19:24+00:00",
+ "date": "2026-12-30T07:21:43+00:00",
  "command": "python scripts/benchmark.py limite-429 --repeat 5",
  "environment": {
   "engine": "après",
-  "commit": "d85da41",
+  "commit": "b334c1c",
   "os": "Windows 11 (10.0.26200)",
   "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
   "cores": 8,
@@ -27,7 +27,16 @@
    "errors": 0,
    "runs": [
     {
-     "seconds": 4.2525,
+     "seconds": 4.0369,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 3,
+     "rejected": 0
+    },
+    {
+     "seconds": 4.0278,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -36,7 +45,7 @@
      "rejected": 0
     },
     {
-     "seconds": 4.2732,
+     "seconds": 4.0501,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -45,25 +54,16 @@
      "rejected": 0
     },
     {
-     "seconds": 4.3516,
+     "seconds": 4.0623,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
-     "bytes_sent": 8388608,
-     "max_active": 1,
+     "bytes_sent": 8519680,
+     "max_active": 2,
      "rejected": 0
     },
     {
-     "seconds": 4.0584,
-     "error": null,
-     "get_requests": 1,
-     "head_requests": 1,
-     "bytes_sent": 8388608,
-     "max_active": 1,
-     "rejected": 0
-    },
-    {
-     "seconds": 4.0563,
+     "seconds": 4.0407,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -73,29 +73,20 @@
     }
    ],
    "mib_per_s": {
-    "median": 1.881,
-    "min": 1.838,
-    "max": 1.972,
-    "stdev": 0.061
+    "median": 1.98,
+    "min": 1.969,
+    "max": 1.986,
+    "stdev": 0.006
    },
    "requests_median": 1,
-   "max_active": 1,
+   "max_active": 3,
    "gain_pct": 0.0
   },
   "performance": {
    "errors": 0,
    "runs": [
     {
-     "seconds": 1.3834,
-     "error": null,
-     "get_requests": 8,
-     "head_requests": 1,
-     "bytes_sent": 8585216,
-     "max_active": 4,
-     "rejected": 4
-    },
-    {
-     "seconds": 1.3214,
+     "seconds": 1.1344,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -104,16 +95,25 @@
      "rejected": 4
     },
     {
-     "seconds": 1.223,
+     "seconds": 1.1218,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
-     "bytes_sent": 8552448,
+     "bytes_sent": 8388608,
      "max_active": 4,
      "rejected": 3
     },
     {
-     "seconds": 1.1466,
+     "seconds": 1.1126,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 8454144,
+     "max_active": 4,
+     "rejected": 3
+    },
+    {
+     "seconds": 1.0985,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -122,83 +122,83 @@
      "rejected": 4
     },
     {
-     "seconds": 1.1795,
+     "seconds": 1.1194,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
-     "bytes_sent": 8519680,
+     "bytes_sent": 8454144,
      "max_active": 4,
      "rejected": 4
     }
    ],
    "mib_per_s": {
-    "median": 6.541,
-    "min": 5.783,
-    "max": 6.977,
-    "stdev": 0.499
+    "median": 7.147,
+    "min": 7.052,
+    "max": 7.283,
+    "stdev": 0.085
    },
    "requests_median": 8,
    "max_active": 4,
-   "gain_pct": 247.7
+   "gain_pct": 261.0
   },
   "auto": {
    "errors": 0,
    "runs": [
     {
-     "seconds": 1.6558,
+     "seconds": 1.6384,
      "error": null,
      "get_requests": 12,
      "head_requests": 1,
-     "bytes_sent": 8912896,
+     "bytes_sent": 8945664,
      "max_active": 4,
      "rejected": 8
     },
     {
-     "seconds": 1.4805,
+     "seconds": 1.4589,
      "error": null,
      "get_requests": 10,
      "head_requests": 1,
-     "bytes_sent": 8781824,
+     "bytes_sent": 8683520,
      "max_active": 4,
      "rejected": 2
     },
     {
-     "seconds": 2.0491,
+     "seconds": 1.7196,
      "error": null,
-     "get_requests": 12,
+     "get_requests": 13,
      "head_requests": 1,
-     "bytes_sent": 8912896,
+     "bytes_sent": 9043968,
      "max_active": 4,
      "rejected": 8
     },
     {
-     "seconds": 1.4701,
+     "seconds": 1.6947,
      "error": null,
-     "get_requests": 10,
+     "get_requests": 12,
      "head_requests": 1,
-     "bytes_sent": 8749056,
+     "bytes_sent": 9011200,
      "max_active": 4,
-     "rejected": 2
+     "rejected": 8
     },
     {
-     "seconds": 1.4304,
+     "seconds": 1.4615,
      "error": null,
      "get_requests": 11,
      "head_requests": 1,
-     "bytes_sent": 8781824,
+     "bytes_sent": 8880128,
      "max_active": 4,
      "rejected": 2
     }
    ],
    "mib_per_s": {
-    "median": 5.404,
-    "min": 3.904,
-    "max": 5.593,
-    "stdev": 0.695
+    "median": 4.883,
+    "min": 4.652,
+    "max": 5.484,
+    "stdev": 0.407
    },
-   "requests_median": 11,
+   "requests_median": 12,
    "max_active": 4,
-   "gain_pct": 187.3
+   "gain_pct": 146.6
   }
  }
 }

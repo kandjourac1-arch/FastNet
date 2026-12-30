@@ -127,12 +127,13 @@ More in [docs/architecture.md](docs/architecture.md).
 
 | Scenario | 1 connection | `performance` (8) | `auto` | `auto` gain |
 |---|---|---|---|---|
-| 8 MiB, 2 MiB/s cap per connection | **2.0** (1.9–2.0) | **8.5** (6.8–11.5) | **7.3** (5.3–8.2) | ×3.7 |
-| 64 MiB, 4 MiB/s cap per connection | **4.0** (3.8–4.0) | **24.3** (20.4–25.9) | **16.5** (14.1–30.7) | ×4.1 |
-| 8 MiB, same cap, 300–400 ms latency | **1.8** (1.8–1.8) | **6.6** (5.0–7.4) | **4.1** (3.7–4.2) | ×2.3 |
-| 8 MiB, same cap, 429 above 4 connections | **1.9** (1.8–2.0) | **6.5** (5.8–7.0) | **5.4** (3.9–5.6) | ×2.9 |
-| 16 MiB, saturated line (8 MiB/s shared) | **7.7** (7.5–8.1) | **7.2** (7.1–7.5) | **7.0** (6.9–7.2) | ×0.9 |
-| 64 MiB, no cap, local loop | **52.1** (45.0–53.7) | **30.6** (26.8–39.1) | **35.5** (29.4–41.3) | ×0.7 |
+| 8 MiB, 2 MiB/s cap per connection | **2.0** (2.0–2.0) | **8.9** (6.3–13.0) | **9.2** (8.9–9.4) | ×4.7 |
+| 64 MiB, 4 MiB/s cap per connection | **4.0** (4.0–4.0) | **22.4** (20.0–25.3) | **23.5** (19.5–34.6) | ×5.9 |
+| 8 MiB, same cap, 300–400 ms latency | **1.8** (1.8–1.8) | **7.6** (5.2–8.0) | **4.4** (4.3–4.4) | ×2.4 |
+| 8 MiB, same cap, 429 above 4 connections | **2.0** (2.0–2.0) | **7.1** (7.1–7.3) | **4.9** (4.7–5.5) | ×2.5 |
+| 16 MiB, saturated line (8 MiB/s shared) | **7.9** (7.6–8.0) | **7.7** (7.5–7.8) | **7.4** (7.3–7.6) | ×0.9 |
+| 1.5 MiB, poor mobile line (0.16 MB/s) | **0.13** (0.13–0.14) | **0.14** (0.14–0.14) | **0.14** (0.14–0.14) | ×1.1 |
+| 64 MiB, no cap, local loop | **96.5** (95.0–99.2) | **51.9** (49.5–66.7) | **70.2** (57.7–74.2) | ×0.7 |
 
 Median in MiB/s (min–max), 5 runs, Windows 11, Python 3.12.10, local server.
 
@@ -148,7 +149,7 @@ python scripts/benchmark.py par-connexion-8m
 
 - **Full line** (`plafond-global` above): several connections gain nothing and cost a little.
 - **Server limiting by address**: same result. Too many connections can even be refused (`429`); FastNet then slows down.
-- **`auto` is not always the fastest.** It starts with 4 connections and needs time to measure. On short files behind a per-connection cap, `performance` wins.
+- **`auto` is not always the fastest.** It starts with 4 connections and needs time to measure. With high latency, or a server that refuses connections, `performance` wins on short files.
 - **Wi-Fi, cable and router** matter more than any Windows setting. See [docs/tuning.md](docs/tuning.md).
 - HTTP/1.1 only. HTTP/2 and HTTP/3 are [not implemented](docs/roadmap.md).
 - Messages are in French.

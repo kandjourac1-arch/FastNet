@@ -2,11 +2,11 @@
  "schema": "fastnet.benchmark/1",
  "scenario": "plafond-global",
  "title": "16 Mio, plafond de 8 Mio/s partagé (ligne saturée)",
- "date": "2026-12-30T00:18:21+00:00",
+ "date": "2026-12-30T07:21:07+00:00",
  "command": "python scripts/benchmark.py plafond-global --repeat 5",
  "environment": {
   "engine": "après",
-  "commit": "d85da41",
+  "commit": "b334c1c",
   "os": "Windows 11 (10.0.26200)",
   "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
   "cores": 8,
@@ -24,7 +24,7 @@
    "errors": 0,
    "runs": [
     {
-     "seconds": 2.0792,
+     "seconds": 2.0729,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -33,7 +33,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.0082,
+     "seconds": 2.0918,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -42,7 +42,7 @@
      "rejected": 0
     },
     {
-     "seconds": 1.9838,
+     "seconds": 1.9921,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -51,7 +51,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.0778,
+     "seconds": 2.0121,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -60,7 +60,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.141,
+     "seconds": 2.0214,
      "error": null,
      "get_requests": 1,
      "head_requests": 1,
@@ -70,10 +70,10 @@
     }
    ],
    "mib_per_s": {
-    "median": 7.7,
-    "min": 7.473,
-    "max": 8.065,
-    "stdev": 0.237
+    "median": 7.915,
+    "min": 7.649,
+    "max": 8.032,
+    "stdev": 0.162
    },
    "requests_median": 1,
    "max_active": 1,
@@ -83,7 +83,7 @@
    "errors": 0,
    "runs": [
     {
-     "seconds": 2.2349,
+     "seconds": 2.071,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -92,7 +92,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.2452,
+     "seconds": 2.0795,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -101,7 +101,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.2142,
+     "seconds": 2.121,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -110,7 +110,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.1236,
+     "seconds": 2.0562,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -119,7 +119,7 @@
      "rejected": 0
     },
     {
-     "seconds": 2.2088,
+     "seconds": 2.0769,
      "error": null,
      "get_requests": 8,
      "head_requests": 1,
@@ -129,73 +129,73 @@
     }
    ],
    "mib_per_s": {
-    "median": 7.226,
-    "min": 7.126,
-    "max": 7.534,
-    "stdev": 0.162
+    "median": 7.704,
+    "min": 7.544,
+    "max": 7.781,
+    "stdev": 0.088
    },
    "requests_median": 8,
    "max_active": 8,
-   "gain_pct": -6.2
+   "gain_pct": -2.7
   },
   "auto": {
    "errors": 0,
    "runs": [
     {
-     "seconds": 2.2079,
+     "seconds": 2.1073,
      "error": null,
-     "get_requests": 22,
+     "get_requests": 13,
      "head_requests": 1,
-     "bytes_sent": 17465344,
-     "max_active": 16,
+     "bytes_sent": 17104896,
+     "max_active": 8,
      "rejected": 0
     },
     {
-     "seconds": 2.3276,
+     "seconds": 2.1868,
      "error": null,
      "get_requests": 16,
+     "head_requests": 1,
+     "bytes_sent": 17350656,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.1653,
+     "error": null,
+     "get_requests": 15,
+     "head_requests": 1,
+     "bytes_sent": 17252352,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.1974,
+     "error": null,
+     "get_requests": 17,
      "head_requests": 1,
      "bytes_sent": 17301504,
      "max_active": 8,
      "rejected": 0
     },
     {
-     "seconds": 2.3051,
+     "seconds": 2.1402,
      "error": null,
-     "get_requests": 12,
+     "get_requests": 18,
      "head_requests": 1,
-     "bytes_sent": 17580032,
-     "max_active": 8,
-     "rejected": 0
-    },
-    {
-     "seconds": 2.276,
-     "error": null,
-     "get_requests": 12,
-     "head_requests": 1,
-     "bytes_sent": 17563648,
-     "max_active": 8,
-     "rejected": 0
-    },
-    {
-     "seconds": 2.2668,
-     "error": null,
-     "get_requests": 17,
-     "head_requests": 1,
-     "bytes_sent": 17399808,
+     "bytes_sent": 17432576,
      "max_active": 8,
      "rejected": 0
     }
    ],
    "mib_per_s": {
-    "median": 7.03,
-    "min": 6.874,
-    "max": 7.247,
-    "stdev": 0.141
+    "median": 7.389,
+    "min": 7.281,
+    "max": 7.593,
+    "stdev": 0.126
    },
    "requests_median": 16,
-   "max_active": 16,
-   "gain_pct": -8.7
+   "max_active": 8,
+   "gain_pct": -6.6
   }
  }
 }

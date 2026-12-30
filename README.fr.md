@@ -127,12 +127,13 @@ Détails dans [docs/architecture.md](docs/architecture.md).
 
 | Scénario | 1 connexion | `performance` (8) | `auto` | Gain d'`auto` |
 |---|---|---|---|---|
-| 8 Mio, 2 Mio/s par connexion | **2,0** (1,9–2,0) | **8,5** (6,8–11,5) | **7,3** (5,3–8,2) | ×3,7 |
-| 64 Mio, 4 Mio/s par connexion | **4,0** (3,8–4,0) | **24,3** (20,4–25,9) | **16,5** (14,1–30,7) | ×4,1 |
-| 8 Mio, même plafond, latence de 300 à 400 ms | **1,8** (1,8–1,8) | **6,6** (5,0–7,4) | **4,1** (3,7–4,2) | ×2,3 |
-| 8 Mio, même plafond, 429 au-delà de 4 connexions | **1,9** (1,8–2,0) | **6,5** (5,8–7,0) | **5,4** (3,9–5,6) | ×2,9 |
-| 16 Mio, ligne saturée (8 Mio/s partagés) | **7,7** (7,5–8,1) | **7,2** (7,1–7,5) | **7,0** (6,9–7,2) | ×0,9 |
-| 64 Mio, sans plafond, boucle locale | **52,1** (45,0–53,7) | **30,6** (26,8–39,1) | **35,5** (29,4–41,3) | ×0,7 |
+| 8 Mio, 2 Mio/s par connexion | **2,0** (2,0–2,0) | **8,9** (6,3–13,0) | **9,2** (8,9–9,4) | ×4,7 |
+| 64 Mio, 4 Mio/s par connexion | **4,0** (4,0–4,0) | **22,4** (20,0–25,3) | **23,5** (19,5–34,6) | ×5,9 |
+| 8 Mio, même plafond, latence de 300 à 400 ms | **1,8** (1,8–1,8) | **7,6** (5,2–8,0) | **4,4** (4,3–4,4) | ×2,4 |
+| 8 Mio, même plafond, 429 au-delà de 4 connexions | **2,0** (2,0–2,0) | **7,1** (7,1–7,3) | **4,9** (4,7–5,5) | ×2,5 |
+| 16 Mio, ligne saturée (8 Mio/s partagés) | **7,9** (7,6–8,0) | **7,7** (7,5–7,8) | **7,4** (7,3–7,6) | ×0,9 |
+| 1,5 Mio, ligne mobile dégradée (0,16 Mo/s) | **0,13** (0,13–0,14) | **0,14** (0,14–0,14) | **0,14** (0,14–0,14) | ×1,1 |
+| 64 Mio, sans plafond, boucle locale | **96,5** (95,0–99,2) | **51,9** (49,5–66,7) | **70,2** (57,7–74,2) | ×0,7 |
 
 Médiane en Mio/s (minimum–maximum), 5 essais, Windows 11, Python 3.12.10, serveur local.
 
@@ -148,7 +149,7 @@ python scripts/benchmark.py par-connexion-8m
 
 - **Ligne pleine** (`plafond-global` ci-dessus) : plusieurs connexions n'apportent rien et coûtent un peu.
 - **Serveur qui limite par adresse** : même résultat. Trop de connexions peuvent même être refusées (`429`) ; FastNet ralentit alors.
-- **`auto` n'est pas toujours le plus rapide.** Il démarre avec 4 connexions et a besoin de temps pour mesurer. Sur un fichier court avec un plafond par connexion, `performance` gagne.
+- **`auto` n'est pas toujours le plus rapide.** Il démarre avec 4 connexions et a besoin de temps pour mesurer. Avec une forte latence, ou un serveur qui refuse des connexions, `performance` gagne sur les fichiers courts.
 - **Le Wi-Fi, le câble et la box** comptent plus que tout réglage de Windows. Voir [docs/tuning.md](docs/tuning.md).
 - HTTP/1.1 seulement. HTTP/2 et HTTP/3 ne sont [pas implémentés](docs/roadmap.md).
 - Les messages sont en français.

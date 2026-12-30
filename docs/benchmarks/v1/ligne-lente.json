@@ -1,0 +1,203 @@
+{
+ "schema": "fastnet.benchmark/1",
+ "scenario": "ligne-lente",
+ "title": "1,5 Mio, ligne mobile dégradée (160 Ko/s partagés, 0,8 à 1,6 s de latence)",
+ "date": "2026-12-30T07:26:49+00:00",
+ "command": "python scripts/benchmark.py ligne-lente --repeat 5",
+ "environment": {
+  "engine": "après",
+  "commit": "b334c1c",
+  "os": "Windows 11 (10.0.26200)",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "cores": 8,
+  "python": "3.12.10",
+  "requests": "2.34.2",
+  "link": "boucle locale (127.0.0.1)"
+ },
+ "size_bytes": 1572864,
+ "server": {
+  "global_rate": 160000,
+  "latency": 0.8,
+  "jitter": 0.8
+ },
+ "repeat": 5,
+ "results": {
+  "1 connexion": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 11.3815,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 11.2567,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 11.3304,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.6289,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.8861,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 1,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 0.133,
+    "min": 0.132,
+    "max": 0.141,
+    "stdev": 0.004
+   },
+   "requests_median": 1,
+   "max_active": 1,
+   "gain_pct": 0.0
+  },
+  "performance": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 10.663,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 6,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.7345,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 6,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.9119,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 6,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.627,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 6,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.7941,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 6,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 0.14,
+    "min": 0.137,
+    "max": 0.141,
+    "stdev": 0.001
+   },
+   "requests_median": 6,
+   "max_active": 6,
+   "gain_pct": 5.3
+  },
+  "auto": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 11.1076,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.7813,
+     "error": null,
+     "get_requests": 5,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.6248,
+     "error": null,
+     "get_requests": 5,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.7027,
+     "error": null,
+     "get_requests": 6,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 10.6835,
+     "error": null,
+     "get_requests": 5,
+     "head_requests": 1,
+     "bytes_sent": 1572864,
+     "max_active": 4,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 0.14,
+    "min": 0.135,
+    "max": 0.141,
+    "stdev": 0.002
+   },
+   "requests_median": 5,
+   "max_active": 4,
+   "gain_pct": 5.3
+  }
+ }
+}

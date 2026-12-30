@@ -1,58 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 488" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 546" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
 <title id="t">Speed compared with one connection</title>
-<desc id="d">8 MiB, 2 MiB/s cap per connection: performance 4.3 times, auto 3.7 times; 64 MiB, 4 MiB/s cap per connection: performance 6.1 times, auto 4.1 times; 8 MiB, same cap, 300–400 ms latency: performance 3.7 times, auto 2.3 times; 8 MiB, same cap, 429 above 4 connections: performance 3.5 times, auto 2.9 times; 16 MiB, saturated line (8 MiB/s shared): performance 0.9 times, auto 0.9 times; 64 MiB, no cap, local loop: performance 0.6 times, auto 0.7 times</desc>
-<rect width="760" height="488" rx="8" fill="#ffffff"/>
+<desc id="d">8 MiB, 2 MiB/s cap per connection: performance 4.5 times, auto 4.7 times; 64 MiB, 4 MiB/s cap per connection: performance 5.6 times, auto 5.9 times; 8 MiB, same cap, 300–400 ms latency: performance 4.2 times, auto 2.4 times; 8 MiB, same cap, 429 above 4 connections: performance 3.6 times, auto 2.5 times; 16 MiB, saturated line (8 MiB/s shared): performance 1.0 times, auto 0.9 times; 1.5 MiB, poor mobile line (0.16 MB/s): performance 1.1 times, auto 1.1 times; 64 MiB, no cap, local loop: performance 0.5 times, auto 0.7 times</desc>
+<rect width="760" height="546" rx="8" fill="#ffffff"/>
 <text x="20" y="30" font-size="16" font-weight="600" fill="#191919">Speed compared with one connection</text>
 <text x="20" y="50" fill="#666666">Median of 5 runs against a local server. 1 = no gain.</text>
 <rect x="20" y="64" width="12" height="12" rx="2" fill="#257de0"/>
 <text x="38" y="74" fill="#666666">performance (8 fixed)</text>
 <rect x="200" y="64" width="12" height="12" rx="2" fill="#f47230"/>
 <text x="218" y="74" fill="#666666">auto (adaptive)</text>
-<line x1="310.0" y1="92" x2="310.0" y2="440" stroke="#c2c2c2"/>
-<text x="310.0" y="458" text-anchor="middle" fill="#666666">×0</text>
-<line x1="365.7" y1="92" x2="365.7" y2="440" stroke="#e7e7e7"/>
-<text x="365.7" y="458" text-anchor="middle" fill="#666666">×1</text>
-<line x1="421.4" y1="92" x2="421.4" y2="440" stroke="#e7e7e7"/>
-<text x="421.4" y="458" text-anchor="middle" fill="#666666">×2</text>
-<line x1="477.1" y1="92" x2="477.1" y2="440" stroke="#e7e7e7"/>
-<text x="477.1" y="458" text-anchor="middle" fill="#666666">×3</text>
-<line x1="532.9" y1="92" x2="532.9" y2="440" stroke="#e7e7e7"/>
-<text x="532.9" y="458" text-anchor="middle" fill="#666666">×4</text>
-<line x1="588.6" y1="92" x2="588.6" y2="440" stroke="#e7e7e7"/>
-<text x="588.6" y="458" text-anchor="middle" fill="#666666">×5</text>
-<line x1="644.3" y1="92" x2="644.3" y2="440" stroke="#e7e7e7"/>
-<text x="644.3" y="458" text-anchor="middle" fill="#666666">×6</text>
-<line x1="700.0" y1="92" x2="700.0" y2="440" stroke="#e7e7e7"/>
-<text x="700.0" y="458" text-anchor="middle" fill="#666666">×7</text>
+<line x1="310.0" y1="92" x2="310.0" y2="498" stroke="#c2c2c2"/>
+<text x="310.0" y="516" text-anchor="middle" fill="#666666">×0</text>
+<line x1="375.0" y1="92" x2="375.0" y2="498" stroke="#e7e7e7"/>
+<text x="375.0" y="516" text-anchor="middle" fill="#666666">×1</text>
+<line x1="440.0" y1="92" x2="440.0" y2="498" stroke="#e7e7e7"/>
+<text x="440.0" y="516" text-anchor="middle" fill="#666666">×2</text>
+<line x1="505.0" y1="92" x2="505.0" y2="498" stroke="#e7e7e7"/>
+<text x="505.0" y="516" text-anchor="middle" fill="#666666">×3</text>
+<line x1="570.0" y1="92" x2="570.0" y2="498" stroke="#e7e7e7"/>
+<text x="570.0" y="516" text-anchor="middle" fill="#666666">×4</text>
+<line x1="635.0" y1="92" x2="635.0" y2="498" stroke="#e7e7e7"/>
+<text x="635.0" y="516" text-anchor="middle" fill="#666666">×5</text>
+<line x1="700.0" y1="92" x2="700.0" y2="498" stroke="#e7e7e7"/>
+<text x="700.0" y="516" text-anchor="middle" fill="#666666">×6</text>
 <text x="298" y="124" text-anchor="end" fill="#191919">8 MiB, 2 MiB/s cap per connection</text>
-<path d="M310 102H545.9a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="556.9" y="115" fill="#191919">×4.3</text>
-<path d="M310 121H512.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="523.0" y="134" fill="#191919">×3.7</text>
+<path d="M310 102H597.1a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="608.1" y="115" fill="#191919">×4.5</text>
+<path d="M310 121H608.2a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="619.2" y="134" fill="#191919">×4.7</text>
 <text x="298" y="182" text-anchor="end" fill="#191919">64 MiB, 4 MiB/s cap per connection</text>
-<path d="M310 160H645.6a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="656.6" y="173" fill="#191919">×6.1</text>
-<path d="M310 179H536.5a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="547.5" y="192" fill="#191919">×4.1</text>
+<path d="M310 160H670.6a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="681.6" y="173" fill="#191919">×5.6</text>
+<path d="M310 179H690.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="701.0" y="192" fill="#191919">×5.9</text>
 <text x="298" y="240" text-anchor="end" fill="#191919">8 MiB, same cap, 300–400 ms latency</text>
-<path d="M310 218H510.2a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="521.2" y="231" fill="#191919">×3.7</text>
-<path d="M310 237H432.9a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="443.9" y="250" fill="#191919">×2.3</text>
+<path d="M310 218H580.4a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="591.4" y="231" fill="#191919">×4.2</text>
+<path d="M310 237H462.6a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="473.6" y="250" fill="#191919">×2.4</text>
 <text x="298" y="298" text-anchor="end" fill="#191919">8 MiB, same cap, 429 above 4 connections</text>
-<path d="M310 276H499.7a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="510.7" y="289" fill="#191919">×3.5</text>
-<path d="M310 295H466.1a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="477.1" y="308" fill="#191919">×2.9</text>
+<path d="M310 276H540.6a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="551.6" y="289" fill="#191919">×3.6</text>
+<path d="M310 295H466.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="477.3" y="308" fill="#191919">×2.5</text>
 <text x="298" y="356" text-anchor="end" fill="#191919">16 MiB, saturated line (8 MiB/s shared)</text>
-<path d="M310 334H358.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="372.7" y="347" fill="#191919">×0.9</text>
-<path d="M310 353H356.9a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="372.7" y="366" fill="#191919">×0.9</text>
-<text x="298" y="414" text-anchor="end" fill="#191919">64 MiB, no cap, local loop</text>
-<path d="M310 392H338.7a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
-<text x="372.7" y="405" fill="#191919">×0.6</text>
-<path d="M310 411H344.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
-<text x="372.7" y="424" fill="#191919">×0.7</text>
-<line x1="365.7" y1="92" x2="365.7" y2="440" stroke="#191919" stroke-dasharray="4 3"/>
+<path d="M310 334H369.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="382.0" y="347" fill="#191919">×1.0</text>
+<path d="M310 353H366.7a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="382.0" y="366" fill="#191919">×0.9</text>
+<text x="298" y="414" text-anchor="end" fill="#191919">1.5 MiB, poor mobile line (0.16 MB/s)</text>
+<path d="M310 392H374.4a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="385.4" y="405" fill="#191919">×1.1</text>
+<path d="M310 411H374.4a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="385.4" y="424" fill="#191919">×1.1</text>
+<text x="298" y="472" text-anchor="end" fill="#191919">64 MiB, no cap, local loop</text>
+<path d="M310 450H341.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#257de0"/>
+<text x="382.0" y="463" fill="#191919">×0.5</text>
+<path d="M310 469H353.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4H310z" fill="#f47230"/>
+<text x="382.0" y="482" fill="#191919">×0.7</text>
+<line x1="375.0" y1="92" x2="375.0" y2="498" stroke="#191919" stroke-dasharray="4 3"/>
 </svg>

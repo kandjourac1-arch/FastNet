@@ -88,7 +88,9 @@ def cell(report, variant, french):
     speed = result.get("mib_per_s")
     if speed is None:
         return "échec" if french else "failed"
-    text = f"**{number(speed['median'], french)}** ({number(speed['min'], french)}–{number(speed['max'], french)})"
+    digits = 2 if speed["median"] < 1 else 1
+    middle, low, high = (number(speed[key], french, digits) for key in ("median", "min", "max"))
+    text = f"**{middle}** ({low}–{high})"
     if result["errors"]:
         text += f", {result['errors']} " + ("échec(s)" if french else "failed")
     return text

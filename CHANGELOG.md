@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- `auto` no longer changes the number of connections before it has received 512 KiB. On a very slow line it mistook noise for a gain, and opened connections that only cost data.
+
 ## [1.0.0] - 2026-12-30
 
 First public version. The command line, exit codes and JSON formats are now stable.

@@ -65,7 +65,7 @@ sequenceDiagram
 ```
 
 - **Planner** (`plan.py`): a list of missing intervals. The first requests share the file equally. Later ones aim for at least 3 seconds each. An idle connection takes half of the largest remaining part.
-- **Controller** (`controller.py`, `auto` mode): starts at 4 connections, doubles, then adds a few at a time. An increase is kept only if total speed rises by 30 % of the theoretical gain, and by 10 % at least. On `429`, `503`, a timeout or a cut, the number is halved.
+- **Controller** (`controller.py`, `auto` mode): starts at 4 connections, doubles, then adds a few at a time. No decision is made on less than 512 KiB of data, because noise looks like a gain on a very slow line. An increase is kept only if total speed rises by 30 % of the theoretical gain, and by 10 % at least. On `429`, `503`, a timeout or a cut, the number is halved.
 - **Integrity**: with a strong `ETag`, `If-Range` guarantees that all parts belong to one version. Otherwise size and `Last-Modified` are compared. If the file changed, the download restarts, twice at most.
 - **Resume**: `<file>.parts/state.json` lists the bytes received. Data is flushed to disk *before* the state is written, so a power cut cannot leave a state that promises missing data. The URL is stored only as a hash.
 - **Fallback**: no `Range`, a small file or an unreliable server means one connection.
