@@ -1,0 +1,35 @@
+name: Performance report
+description: A transfer or a link that is slower than it should be
+labels: [performance]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FastNet cannot exceed the speed sold by your provider. A comparison with another tool on the same URL, at the same time, is the most useful information.
+  - type: dropdown
+    id: link
+    attributes:
+      label: How is the computer connected?
+      options: [Ethernet, Wi-Fi 2.4 GHz, Wi-Fi 5 or 6 GHz, Mobile, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: ethernet
+    attributes:
+      label: Output of `fastnet ethernet --json`
+      description: It contains the model of your card, no address and no host name.
+      render: json
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Output of `fastnet diagnose --json`
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Timings
+      description: "Same file, at least 3 runs each: `--connections 1`, `auto`, and another tool."
+    validations:
+      required: true
