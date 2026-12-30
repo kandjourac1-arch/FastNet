@@ -1,0 +1,47 @@
+site_name: FastNet
+site_description: Connection diagnostics and verified parallel HTTP downloads
+site_url: https://OWNER.github.io/fastnet/
+repo_url: https://github.com/OWNER/fastnet
+edit_uri: edit/main/docs/
+strict: true
+theme:
+  name: material
+  # Pas de police externe.
+  font: false
+  features: [navigation.sections, navigation.top, content.code.copy]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      toggle: { icon: material/weather-sunny, name: Light mode }
+plugins: [search]
+markdown_extensions:
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Use:
+      - Troubleshooting: troubleshooting.md
+      - Tuning: tuning.md
+      - FAQ: faq.md
+      - Comparison: comparison.md
+  - Understand:
+      - Architecture: architecture.md
+      - Benchmarks: benchmarks.md
+      - Security: security.md
+  - Project:
+      - Roadmap: roadmap.md
+      - Maintenance: maintenance.md
+      - GitHub launch: github-launch.md
+  - En français:
+      - Recherche: RECHERCHE.md
+      - Audit: AUDIT.md

@@ -1,14 +1,17 @@
-# Augmenter le débit Internet : recherche approfondie, applicabilité à FastNet et objectif +50 %
+# Débit Internet : ce qui aide vraiment, et ce que FastNet peut y faire
 
-Date : 29 décembre 2026
-Projet : FastNet (`C:\Users\KANDRAX\Downloads\FastNet`)
-Documents liés : `docs/AUDIT.md` (défauts et corrections), `README.md` (utilisation), `docs/benchmarks/*.json` (mesures).
+Rédigé le 29 décembre 2026, révisé le 30 décembre 2026 pour la version 1.0.0.
+Documents liés : [audit](AUDIT.md), [mesures actuelles](benchmarks.md), [réglages](tuning.md).
+
+> **À lire d'abord.** Aucun logiciel ne dépasse le débit vendu par le fournisseur. Les gains chiffrés de ce document ont été obtenus sur un **serveur local qui limite volontairement chaque connexion**. Sur une ligne déjà pleine, le gain est nul ou légèrement négatif : c'est mesuré, voir [benchmarks.md](benchmarks.md). Le titre d'origine, « objectif +50 % », laissait croire à un gain général ; il a été corrigé.
+>
+> Les tableaux des §1 et §10 sont ceux de la première campagne (29 décembre, une mesure par mode). Ils sont gardés comme historique. Les chiffres à citer sont ceux de [benchmarks.md](benchmarks.md) (5 mesures, médiane, dispersion). Les noms de fichiers et les commandes des §10, §12 et §13 décrivent aussi le code de cette date ; le [README](https://github.com/OWNER/fastnet/blob/main/README.fr.md) donne les commandes actuelles.
 
 ---
 
 ## 1. Résumé exécutif
 
-**Objectif** : trouver toutes les méthodes réalistes pour améliorer la vitesse de connexion Internet, les appliquer à FastNet quand c'est possible, et démontrer par des mesures une augmentation de débit d'au moins 50 %.
+**Objectif de départ** : trouver les méthodes réalistes pour améliorer la vitesse, les appliquer à FastNet quand c'est possible, et mesurer si le débit peut augmenter d'au moins 50 % **quand un serveur limite chaque connexion**.
 
 **Ce qui a été fait** :
 
@@ -36,7 +39,7 @@ Documents liés : `docs/AUDIT.md` (défauts et corrections), `README.md` (utilis
 | `performance` (8 conn.) | +236,9 % (26,901) | +215,4 % (25,194) | **+215,4 %** |
 | `auto` (8 conn.) | +355,7 % (36,391) | +299,7 % (31,932) | **+299,7 %** |
 
-**Conclusion** : l'objectif de +50 % est **atteint et dépassé dans tous les modes sur les deux tailles de fichier** (minimum observé : +55,7 % en éco sur 64 Mio ; +58,6 % en éco sur 8 Mio), avec un facteur brut jusqu'à ≈ 6,6× en mode performance sur 8 Mio. Ces chiffres démontrent la correction du défaut principal de FastNet (seuil de 25 Mio et absence de véritable parallélisme) dans le scénario « plafond par connexion ». Ils ne créent pas de bande passante : si le goulot est partagé (lien FAI saturé, plafond par IP), le gain réel tend vers 0. Les conditions exactes d'application sont détaillées au §10.
+**Conclusion, valable pour ce seul scénario** : le seuil de +50 % est dépassé dans tous les modes sur les deux tailles de fichier (minimum observé : +55,7 % en éco sur 64 Mio ; +58,6 % en éco sur 8 Mio), avec un facteur brut jusqu'à ≈ 6,6× en mode performance sur 8 Mio. Ces chiffres démontrent la correction du défaut principal de FastNet (seuil de 25 Mio et absence de véritable parallélisme) dans le scénario « plafond par connexion ». Ils ne créent pas de bande passante : si le goulot est partagé (lien FAI saturé, plafond par IP), le gain réel tend vers 0. Les conditions exactes d'application sont détaillées au §10.
 
 ---
 
@@ -226,6 +229,9 @@ Sources de cadrage : Feamster & Livingood, *Measuring Internet Speed* (CACM 2020
 ### 5.4 Ethernet et câblage
 
 - Vérifier la négociation de lien : `Get-NetAdapter` (Windows) ou `ethtool` (Linux) ; un câble abîmé ou Cat5 ancien peut limiter à 100 Mbit/s au lieu de 1 Gbit/s ; Cat5e suffit pour 1 GbE, Cat6 pour 2,5/5/10 GbE selon distance.
+- `fastnet ethernet` fait cette vérification : vitesse négociée, duplex, coupures sur 30 jours, meilleure vitesse jamais atteinte. `--watch 120` montre en direct l'effet d'un câble que l'on bouge.
+- Une liaison gigabit utilise les 4 paires du câble, une liaison à 100 Mb/s seulement 2 (IEEE 802.3, clauses 25 et 40). Une carte gigabit qui reste à 100 Mb/s signale donc une paire coupée, un câble à 4 fils ou un port de box limité à 100 Mb/s. Aucun réglage logiciel n'y change rien.
+- Un lien à 100 Mb/s ne ralentit pas Internet si l'abonnement est plus lent. Il ralentit les échanges entre appareils de la maison.
 - Éviter les adaptateurs USB 2.0 (limitent à quelques centaines de Mbit/s), les switches 100 Mbit/s, les freeboxes en mode bridge mal configuré.
 
 ### 5.5 Routeur / box / firmware
@@ -304,7 +310,7 @@ Sources de cadrage : Feamster & Livingood, *Measuring Internet Speed* (CACM 2020
 
 ---
 
-## 10. Objectif +50 % : protocole, résultats et interprétation honnête
+## 10. Première campagne (29 décembre 2026) : protocole, résultats, interprétation
 
 ### 10.1 Pourquoi un banc local
 
@@ -353,7 +359,7 @@ Référence 1 connexion : 8,015 s / 7,985 Mio/s (mesure 1) et 8,011 s / 7,989 Mi
 
 - **Le mécanisme est bien celui attendu** : avec un plafond de 2 Mio/s par connexion, 2 connexions plafonnent théoriquement à +100 %, 4 à +300 %, 8 à +700 %. Les gains observés (éco +58,6 à +84,6 %, balanced +206,9 à +238,0 %, performance +335,4 à +562,0 %) sont dans ces enveloppes, amputés par les surcoûts (analyse HEAD, préallocation, écritures d'état, threads Python, ordonnanceur Windows, charge de la machine — le processeur était par moments à 100 % et la mémoire à ~92 %).
 - **La correction du seuil de 25 Mio est déterminante** : avant, un fichier de 8 Mio ne déclenchait jamais le parallélisme (gain ≈ 0 %, `max_active = 1`) ; après, il est découpé en 32 morceaux et téléchargé sur 2 à 8 connexions.
-- **L'objectif +50 % est atteint dans tous les modes et sur les deux tailles de fichier** : le plus faible gain observé est +55,7 % (éco, 64 Mio, mesure 2) ; sur 8 Mio, le plus faible est +58,6 % (éco, mesure 1).
+- **Dans ce scénario, tous les modes dépassent +50 % sur les deux tailles de fichier** : le plus faible gain observé est +55,7 % (éco, 64 Mio, mesure 2) ; sur 8 Mio, le plus faible est +58,6 % (éco, mesure 1).
 - **Optimisations découvertes pendant le benchmark** (voir `docs/AUDIT.md` §3.5) : l'assemblage des morceaux coûtait ≈ 0,86 s sur ce disque et les écritures répétées de `state.json` pénalisaient les gros fichiers ; le fichier temporaire unique préalloué et le lissage des sauvegardes ont fait passer la performance 8 Mio de ~3,5–5 Mio/s à 8,7–13,2 Mio/s et l'éco 64 Mio au-dessus de +55 %.
 
 ### 10.6 Ce que cela démontre — et ce que cela ne démontre pas
@@ -469,6 +475,7 @@ Les liens ont été consultés en décembre 2026.
 ## 13. Commandes de reproduction
 
 ```powershell
+# Commandes de la première campagne. Actuelles : voir benchmarks.md.
 # Tests (48 tests)
 python -m unittest discover -s tests -v
 

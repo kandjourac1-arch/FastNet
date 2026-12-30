@@ -1,7 +1,7 @@
 # Audit de FastNet — défauts, corrections et preuves
 
-Date : 29 décembre 2026
-Projet : `C:\Users\KANDRAX\Downloads\FastNet`
+Premier audit : 29 décembre 2026 (§1 à §5). Second audit : 30 décembre 2026, version 1.0.0 (§6).
+Les noms de fichiers des §1 à §5 sont ceux d'avant la mise en paquet (`src/fastnet/`).
 Environnement : Windows, Python 3.12.10, `requests` 2.34.2, `psutil` 7.2.2 (pas de `pytest` : suite `unittest`).
 
 ## 1. Méthode
@@ -114,3 +114,43 @@ Environnement : Windows, Python 3.12.10, `requests` 2.34.2, `psutil` 7.2.2 (pas 
 - **`pc/cpu.py` et `pc/network_stack.py`** restent de petits utilitaires (nombre de cœurs, nom d'OS) non critiques ; ils ne sont pas intégrés au chemin principal.
 - **`mobile/battery.py` et `mobile/connectivity.py`** dépendent de Termux:API et ne sont pas appelés par la CLI ; ils sont testés et renvoient un message explicite si l'API est absente.
 - **Mode `auto`** : `main.py download ... auto` lance un diagnostic réseau complet avant de choisir le mode ; sur le réseau réel très dégradé, il choisit `eco` (2 connexions). Le benchmark local résout `auto` avec un réseau sain (40 ms / 5 ms / 0 perte) → `performance`.
+
+## 6. Second audit (30 décembre 2026, version 1.0.0)
+
+Référence avant travaux : 51 tests réussis (le premier audit en annonçait 48).
+
+### 6.1 Défauts trouvés et corrigés
+
+| # | Défaut | Conséquence | Correction | Preuve |
+|---|---|---|---|---|
+| 19 | Version du fichier distant non vérifiée pendant le transfert | Fichier final fait de deux versions | `If-Range`, comparaison `ETag` et `Last-Modified`, redémarrage propre (2 au plus) | `test_file_changing_midway_never_mixes_versions` |
+| 20 | État de reprise écrit avant que les données soient sur le disque | Après une coupure de courant, reprise sur des zéros | Données synchronisées avant l'état | `test_state_is_written_after_its_data_is_on_disk` |
+| 21 | Nombre de connexions fixe | Trop de connexions sur une ligne pleine, pas assez ailleurs | Contrôleur piloté par le débit mesuré | `tests/test_scheduler.py` |
+| 22 | Sur un refus `429`, des connexions qui marchaient étaient coupées | Ligne vide pendant près de 2 s | Les connexions refusées partent, les autres continuent | `test_connections_that_work_survive_a_429` |
+| 23 | Carte Ethernet débranchée affichée comme active (NetBoost) | Mauvais diagnostic | Route prise seulement sur une carte connectée | `Get-LinkDefaultRoute` dans `data/link.ps1` |
+| 24 | Aucune explication du lien physique | Un câble instable ou bloqué à 100 Mb/s passait inaperçu | `fastnet ethernet`, carte Ethernet de NetBoost | `tests/contracts/ethernet_cases.json` |
+| 25 | URL en clair dans les fichiers de reprise et les messages | Fuite d'un lien signé | Empreinte SHA-256, paramètres masqués | `test_signed_url_is_not_written_to_disk` |
+| 26 | `NetBoost.bat` échouait depuis un dossier avec apostrophe ou parenthèses | Rien ne s'ouvrait | Chemin transmis par variable d'environnement | `tests/test_netboost.py` |
+| 27 | Dossiers créés au simple import, journaux dans le code | Dépôt pollué | Dossier d'état de l'utilisateur | `test_import_creates_nothing` |
+
+### 6.2 Défauts introduits pendant ces travaux, trouvés par la mesure
+
+- Le nombre de connexions dérivait de 4 à 10 sur une ligne pleine, à cause du bruit. La fenêtre de mesure est passée à 1 s.
+- Le mode `performance` était 28 % plus lent qu'avant sur 8 Mio : la synchronisation du disque se faisait en une fois, à la fin. Elle est maintenant répartie pendant le transfert, mais garde un coût de 0,15 à 0,3 s par fichier sur cette machine : c'est le prix d'un fichier réellement écrit.
+- Le serveur de test simulait mal la ligne partagée : il pénalisait une connexion seule, ce qui inventait un gain de 30 % là où aucun n'est possible. Corrigé avant toute publication de chiffres.
+
+### 6.3 Test retiré
+
+Le test de `ParallelDownloader` a disparu avec cette classe. Le découpage, l'arrêt sur erreur et la limite de connexions sont couverts par `tests/test_scheduler.py` et `tests/test_protocol.py`.
+
+### 6.4 Non vérifié
+
+- **Linux et macOS** : aucun essai réel. Leurs chemins sont testés avec des données simulées ; la CI GitHub les exécutera au premier envoi.
+- **NetBoost en administrateur** : le lancement élevé et l'écriture réelle des réglages n'ont pas été essayés sur la machine. Seule la simulation de `fastnet tune` l'a été.
+- **Workflows GitHub** : syntaxe et actions épinglées vérifiées, jamais exécutés. `actionlint` n'était pas disponible.
+- **Gain sur Internet** : non mesuré, la ligne 4G de la machine perdait 50 % des paquets ce jour-là.
+- **HTTP/2 et HTTP/3** : non implémentés.
+
+### 6.5 Résultats
+
+155 tests réussis sous Windows avec Python 3.10, 3.12 et 3.13. Couverture : 90 %, contre 86 % avant ces travaux. Paquet installé dans un environnement neuf, téléchargement interrompu brutalement puis repris. `pip-audit` : aucune vulnérabilité connue.
