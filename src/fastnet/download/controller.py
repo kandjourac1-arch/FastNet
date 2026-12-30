@@ -18,6 +18,10 @@ class AdaptiveController:
     GAIN_FLOOR = 0.10
     HOLD_MIN = 5.0
     HOLD_MAX = 60.0
+    # Octets à recevoir avant toute décision. Les données arrivent par blocs de
+    # 64 Kio : avec deux ou trois blocs par fenêtre, une ligne très lente semble
+    # varier du simple au double, et ce bruit passait pour un gain.
+    MIN_SAMPLE = 512 * 1024
     # Temps laissé à une connexion en trop pour finir sa requête.
     GRACE = 3.0
 
@@ -99,10 +103,9 @@ class AdaptiveController:
             now = self._clock()
             if self._window_start is None or now - self._window_start < self._window():
                 return self._target
-            rate = self._bytes / (now - self._window_start)
-            if rate <= 0:
-                self._restart(now)
+            if self._bytes < self.MIN_SAMPLE:
                 return self._target
+            rate = self._bytes / (now - self._window_start)
 
             if self._baseline is not None:
                 previous, previous_rate = self._baseline

@@ -61,6 +61,12 @@ SCENARIOS = {
         "server": {"rate": 2 * MIB, "latency": 0.3, "jitter": 0.1},
         "variants": ["1 connexion", "performance", "auto"],
     },
+    "ligne-lente": {
+        "title": "1,5 Mio, ligne mobile dégradée (160 Ko/s partagés, 0,8 à 1,6 s de latence)",
+        "size": 3 * MIB // 2,
+        "server": {"global_rate": 160_000, "latency": 0.8, "jitter": 0.8},
+        "variants": ["1 connexion", "performance", "auto"],
+    },
     "limite-429": {
         "title": "8 Mio, 2 Mio/s par connexion, refus 429 au-delà de 4 connexions",
         "size": 8 * MIB,

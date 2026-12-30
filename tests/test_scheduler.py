@@ -55,6 +55,23 @@ class ControllerTests(unittest.TestCase):
         controller.on_congestion()
         self.assertEqual(controller.target, 4)
 
+    def test_very_slow_line_is_not_probed_on_a_few_blocks(self):
+        # 80 Ko/s partagés, reçus par blocs de 64 Kio à des instants irréguliers.
+        for seed in range(20):
+            controller, clock = self.make()
+            controller.on_first_byte(1.2)
+            noise = random.Random(seed)
+            due = 0.0
+            for _ in range(int(20 / 0.05)):
+                clock.now += 0.05
+                due += 80_000 * 0.05 * noise.uniform(0, 2)
+                if due >= 65536:
+                    due -= 65536
+                    controller.on_bytes(65536)
+                controller.tick()
+            self.assertLessEqual(max(target for target, _ in controller.history), 8, seed)
+            self.assertLessEqual(len(controller.history), 3, seed)
+
     def test_does_not_oscillate_on_noisy_plateau(self):
         for seed in range(20):
             controller, clock = self.make()

@@ -16,13 +16,22 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "benchmarks" / "v1"
 MIB = 1024 * 1024
 
-ORDER = ["par-connexion-8m", "par-connexion-64m", "latence-300ms", "limite-429", "plafond-global", "sans-plafond"]
+ORDER = [
+    "par-connexion-8m",
+    "par-connexion-64m",
+    "latence-300ms",
+    "limite-429",
+    "plafond-global",
+    "ligne-lente",
+    "sans-plafond",
+]
 TITLES = {
     "par-connexion-8m": ("8 MiB, 2 MiB/s cap per connection", "8 Mio, 2 Mio/s par connexion"),
     "par-connexion-64m": ("64 MiB, 4 MiB/s cap per connection", "64 Mio, 4 Mio/s par connexion"),
     "latence-300ms": ("8 MiB, same cap, 300–400 ms latency", "8 Mio, même plafond, latence de 300 à 400 ms"),
     "limite-429": ("8 MiB, same cap, 429 above 4 connections", "8 Mio, même plafond, 429 au-delà de 4 connexions"),
     "plafond-global": ("16 MiB, saturated line (8 MiB/s shared)", "16 Mio, ligne saturée (8 Mio/s partagés)"),
+    "ligne-lente": ("1.5 MiB, poor mobile line (0.16 MB/s)", "1,5 Mio, ligne mobile dégradée (0,16 Mo/s)"),
     "sans-plafond": ("64 MiB, no cap, local loop", "64 Mio, sans plafond, boucle locale"),
 }
 VARIANTS = ["1 connexion", "eco", "balanced", "performance", "auto"]
