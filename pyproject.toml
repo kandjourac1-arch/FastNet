@@ -90,3 +90,5 @@ parallel = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+# Couverture mesurée avant la version 1.0.0 : ne pas descendre en dessous.
+fail_under = 86

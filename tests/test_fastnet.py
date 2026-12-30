@@ -25,6 +25,7 @@ from fastnet.download.manager import (
     DownloadManager,
     IntegrityError,
 )
+from fastnet.download.plan import SegmentPlan
 from fastnet.download.transfer import url_key
 from fastnet.download.verifier import sha256_file
 from fastnet.mobile import battery as mobile_battery
@@ -359,6 +360,14 @@ class DownloadManagerUnitTests(unittest.TestCase):
 
 
 class DownloadManagerIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        # Ces tests comptent les octets envoyés. Un vol de travail interrompt une
+        # réponse et laisse des octets en vol, en nombre variable ; il est testé
+        # à part, dans test_scheduler et test_protocol.
+        steal = patch.object(SegmentPlan, "MIN_STEAL", 1 << 40)
+        steal.start()
+        self.addCleanup(steal.stop)
+
     def test_small_file_single_stream(self):
         payload = make_payload(300 * 1024)
         with LocalFileServer(data=payload) as server, tempfile.TemporaryDirectory() as tmp:

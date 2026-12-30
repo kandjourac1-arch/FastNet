@@ -1,9 +1,11 @@
 """Serveur NetBoost réel, en lecture seule (Windows). Aucune écriture système."""
 
+import contextlib
 import http.client
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -41,8 +43,18 @@ class ServerTests(unittest.TestCase):
         for name in ("NetBoost.bat", "server.ps1", "index.html", "src/fastnet/data/link.ps1"):
             shutil.copy(ROOT / name, base / name)
         cls.base = base
-        cls.process = subprocess.Popen(
-            [str(base / "NetBoost.bat"), "--no-admin", "-NoBrowser"],
+        cls.process, cls.port = cls.launch()
+        cls.token = re.search(r'TOKEN = "(\w+)"', cls.call("GET", "/")[1])[1]
+
+    @staticmethod
+    def drain(process):
+        with process.stdout:
+            process.stdout.read()
+
+    @classmethod
+    def launch(cls):
+        process = subprocess.Popen(
+            [str(cls.base / "NetBoost.bat"), "--no-admin", "-NoBrowser"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
@@ -50,20 +62,18 @@ class ServerTests(unittest.TestCase):
             errors="replace",
         )
         lines = []
-        guard = threading.Timer(60, cls.process.kill)
+        guard = threading.Timer(60, process.kill)
         guard.start()
-        cls.port = None
-        for line in cls.process.stdout:
-            lines.append(line)
-            found = re.search(r"http://localhost:(\d+)/", line)
-            if found:
-                cls.port = int(found[1])
-                break
-        guard.cancel()
-        if cls.port is None:
-            raise AssertionError("".join(lines))
-        threading.Thread(target=cls.process.stdout.read, daemon=True).start()
-        cls.token = re.search(r'TOKEN = "(\w+)"', cls.call("GET", "/")[1])[1]
+        try:
+            for line in process.stdout:
+                lines.append(line)
+                found = re.search(r"http://localhost:(\d+)/", line)
+                if found:
+                    threading.Thread(target=cls.drain, args=(process,), daemon=True).start()
+                    return process, int(found[1])
+        finally:
+            guard.cancel()
+        raise AssertionError("".join(lines))
 
     @classmethod
     def tearDownClass(cls):
@@ -90,6 +100,34 @@ class ServerTests(unittest.TestCase):
 
     def test_port_range(self):
         self.assertIn(self.port, range(8765, 8771))
+
+    def test_busy_ports_are_skipped(self):
+        # Un autre programme occupe le port suivant ; le nôtre est déjà pris.
+        with socket.socket() as other:
+            busy = {self.port}
+            for port in range(8765, 8770):
+                if port not in busy:
+                    with contextlib.suppress(OSError):
+                        other.bind(("127.0.0.1", port))
+                        other.listen()
+                        busy.add(port)
+                    break
+            process, port = self.launch()
+            try:
+                self.assertNotIn(port, busy)
+                self.assertIn(port, range(8765, 8771))
+                connection = http.client.HTTPConnection("localhost", port, timeout=60)
+                connection.request("GET", "/")
+                page = connection.getresponse().read().decode("utf-8")
+                token = re.search(r'TOKEN = "(\w+)"', page)[1]
+                self.assertNotEqual(token, self.token)
+                connection.request("POST", "/api/quit", headers={"X-Token": token})
+                connection.getresponse().read()
+                connection.close()
+                process.wait(20)
+            finally:
+                if process.poll() is None:
+                    process.kill()
 
     def test_token_is_required(self):
         for token in (None, "faux", self.token.upper()):
