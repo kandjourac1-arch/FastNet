@@ -37,7 +37,7 @@ from .errors import (
 from .http import SessionPool, is_strong, parse_content_range, retry_after, same_version
 from .ratelimit import RateLimiter
 from .resume import existing_size
-from .transfer import ParallelTransfer, _load, disk_failure, fatal, replace, url_key, write_json
+from .transfer import ParallelTransfer, _load, disk_failure, fatal, flush, replace, url_key, write_json
 from .verifier import sha256_file
 
 __all__ = ["DiskError", "DownloadError", "DownloadManager", "IntegrityError", "RangeUnsupported", "RemoteChanged"]
@@ -437,8 +437,7 @@ class DownloadManager:
                 self._discard_all(output)
                 raise IntegrityError(f"SHA-256 incorrect : {actual} (attendu : {self._expected_sha256}).")
             self.say(f"SHA-256 vérifié : {actual}")
-        with open(temp, "r+b") as file:
-            os.fsync(file.fileno())
+        flush(temp)
         replace(temp, output)
 
     def discard(self, parts: Path) -> None:

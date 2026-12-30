@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 META_VERSION = 4
 STATE_VERSION = 2
-STATE_SAVE_INTERVAL = 0.5
+STATE_SAVE_INTERVAL = 1.0
 
 # Une requête vise au moins cette durée : le temps d'attente du premier
 # octet devient alors négligeable, même avec un RTT élevé.
@@ -85,6 +85,12 @@ def replace(source: Path, target: Path) -> None:
             if delay is None:
                 raise
             time.sleep(delay)
+
+
+def flush(path: Path) -> None:
+    """Force l'écriture sur le disque des données déjà confiées au système."""
+    with open(path, "r+b") as handle:
+        os.fsync(handle.fileno())
 
 
 class PositionalFile:
@@ -149,9 +155,7 @@ class ParallelTransfer:
         self.wake = threading.Event()
         self.error: BaseException | None = None
         self._error_lock = threading.Lock()
-        self._save_lock = threading.Lock()
         self._incoherent = 0
-        self._last_save = 0.0
         self.plan = SegmentPlan(size, chunk, self._resume())
         start = workers if manager.connections or manager.mode != "auto" else min(manager.start, workers)
         self.controller = AdaptiveController(start, workers, explore=manager.mode == "auto")
@@ -196,22 +200,30 @@ class ParallelTransfer:
         self.manager.progress_start(already, self.size)
         return done
 
-    def save(self, force: bool = False) -> None:
-        now = time.monotonic()
-        if not force and now - self._last_save < STATE_SAVE_INTERVAL:
-            return
-        if not self._save_lock.acquire(blocking=force):
-            return
+    def save(self) -> None:
+        """Enregistre l'état, une fois les octets annoncés réellement sur disque.
+
+        Sans cet ordre, une coupure de courant laisserait un état qui promet
+        des données restées en mémoire : la reprise garderait des zéros.
+        """
+        done = self.plan.done()
+        flush(self.data)
+        write_json(self.parts / "state.json", {"version": STATE_VERSION, "done": done})
+
+    def _save_loop(self) -> None:
+        # Dans son propre fil : un disque lent ne doit pas freiner le pilotage.
         try:
-            self._last_save = now
-            write_json(self.parts / "state.json", {"version": STATE_VERSION, "done": self.plan.done()})
-        finally:
-            self._save_lock.release()
+            while not self.stop.wait(STATE_SAVE_INTERVAL):
+                self.save()
+        except OSError as error:
+            self._fail(DiskError("Disque plein pendant le téléchargement.") if disk_failure(error) else error)
 
     # ------------------------------------------------------- supervision
 
     def run(self) -> None:
         threads: dict[int, threading.Thread] = {}
+        saver = threading.Thread(target=self._save_loop, daemon=True, name="fastnet-état")
+        saver.start()
         try:
             while not self.stop.is_set() and not self.plan.finished:
                 target = self.controller.tick()
@@ -225,7 +237,6 @@ class ParallelTransfer:
                 self.manager.connections_now = target
                 self.wake.wait(0.05)
                 self.wake.clear()
-                self.save()
         except KeyboardInterrupt:
             self._fail(Interrupted("Arrêt demandé."))
             raise
@@ -234,8 +245,11 @@ class ParallelTransfer:
             for thread in threads.values():
                 # Une lecture réseau bloquée se terminera à son propre délai.
                 thread.join(timeout=2.0)
-            with contextlib.suppress(OSError):
-                self.save(force=True)
+            saver.join()
+            # Inutile si tout est reçu : l'appelant synchronise puis renomme.
+            if not self.plan.finished or self.error is not None:
+                with contextlib.suppress(OSError):
+                    self.save()
             self.manager.controller_history = list(self.controller.history)
         if self.error is not None:
             raise self.error

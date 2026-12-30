@@ -241,5 +241,35 @@ class VariantTests(TempDirCase):
         self.assertIn({"progress"}, [{e["event"]} for e in events])
 
 
+class DurabilityTests(TempDirCase):
+    def test_state_is_written_after_its_data_is_on_disk(self):
+        # Coupure de courant : l'état ne doit jamais promettre des octets
+        # restés dans la mémoire du système.
+        events = []
+        real_flush, real_write = transfer.flush, transfer.write_json
+
+        def flush(path):
+            events.append("flush")
+            real_flush(path)
+
+        def write_json(path, payload):
+            if path.name == "state.json":
+                events.append("state")
+            real_write(path, payload)
+
+        payload = make_payload(3 * MIB)
+        with (
+            LocalFileServer(data=payload, rate=MIB // 2) as server,
+            patch.object(transfer, "flush", flush),
+            patch.object(transfer, "write_json", write_json),
+            patch.object(transfer, "STATE_SAVE_INTERVAL", 0.1),
+            manager("performance", 4) as m,
+        ):
+            m.download(server.url(), self.output)
+        self.assertEqual(self.output.read_bytes(), payload)
+        self.assertGreater(events.count("state"), 2)
+        self.assertEqual(events, ["flush", "state"] * events.count("state"))
+
+
 if __name__ == "__main__":
     unittest.main()
