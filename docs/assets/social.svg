@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="FastNet: find the weak link, then download safely" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="1280" height="640" fill="#191919"/>
+<text x="90" y="240" fill="#efefef" font-size="132" font-weight="700">FastNet</text>
+<text x="90" y="311" fill="#9c9c9c" font-size="42">Find the weak link, then download safely.</text>
+<path d="M184 440H442" stroke="#e76624" stroke-width="5" stroke-dasharray="14 9"/>
+<text x="313.0" y="400" text-anchor="middle" fill="#efefef" font-size="30">cable</text>
+<path d="M510 440H768" stroke="#338ced" stroke-width="5"/>
+<path d="M836 440H1094" stroke="#338ced" stroke-width="5"/>
+<circle cx="150" cy="440" r="34" fill="#191919" stroke="#9c9c9c" stroke-width="3"/>
+<text x="150" y="512" text-anchor="middle" fill="#9c9c9c" font-size="30">PC</text>
+<circle cx="476" cy="440" r="34" fill="#191919" stroke="#9c9c9c" stroke-width="3"/>
+<text x="476" y="512" text-anchor="middle" fill="#9c9c9c" font-size="30">Router</text>
+<circle cx="802" cy="440" r="34" fill="#191919" stroke="#9c9c9c" stroke-width="3"/>
+<text x="802" y="512" text-anchor="middle" fill="#9c9c9c" font-size="30">Internet</text>
+<circle cx="1128" cy="440" r="34" fill="#191919" stroke="#9c9c9c" stroke-width="3"/>
+<text x="1128" y="512" text-anchor="middle" fill="#9c9c9c" font-size="30">Server</text>
+</svg>

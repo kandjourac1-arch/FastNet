@@ -1,0 +1,199 @@
+{
+ "schema": "fastnet.benchmark/1",
+ "scenario": "sans-plafond",
+ "title": "64 Mio, sans plafond (coût propre de FastNet en local)",
+ "date": "2026-12-30T00:20:27+00:00",
+ "command": "python scripts/benchmark.py sans-plafond --repeat 5",
+ "environment": {
+  "engine": "après",
+  "commit": "d85da41",
+  "os": "Windows 11 (10.0.26200)",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "cores": 8,
+  "python": "3.12.10",
+  "requests": "2.34.2",
+  "link": "boucle locale (127.0.0.1)"
+ },
+ "size_bytes": 67108864,
+ "server": {},
+ "repeat": 5,
+ "results": {
+  "1 connexion": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 1.1913,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 67108864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.2231,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 67108864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.4229,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 67108864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.3707,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 67108864,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.2286,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 67108864,
+     "max_active": 1,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 52.092,
+    "min": 44.979,
+    "max": 53.723,
+    "stdev": 3.867
+   },
+   "requests_median": 1,
+   "max_active": 1,
+   "gain_pct": 0.0
+  },
+  "performance": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 1.6364,
+     "error": null,
+     "get_requests": 11,
+     "head_requests": 1,
+     "bytes_sent": 68780032,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.9938,
+     "error": null,
+     "get_requests": 15,
+     "head_requests": 1,
+     "bytes_sent": 69730304,
+     "max_active": 7,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.0942,
+     "error": null,
+     "get_requests": 11,
+     "head_requests": 1,
+     "bytes_sent": 69271552,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.1099,
+     "error": null,
+     "get_requests": 12,
+     "head_requests": 1,
+     "bytes_sent": 69468160,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.3894,
+     "error": null,
+     "get_requests": 10,
+     "head_requests": 1,
+     "bytes_sent": 68452352,
+     "max_active": 8,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 30.561,
+    "min": 26.785,
+    "max": 39.11,
+    "stdev": 4.538
+   },
+   "requests_median": 11,
+   "max_active": 8,
+   "gain_pct": -41.3
+  },
+  "auto": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 1.8138,
+     "error": null,
+     "get_requests": 10,
+     "head_requests": 1,
+     "bytes_sent": 68616192,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.8021,
+     "error": null,
+     "get_requests": 10,
+     "head_requests": 1,
+     "bytes_sent": 69500928,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.6632,
+     "error": null,
+     "get_requests": 9,
+     "head_requests": 1,
+     "bytes_sent": 69107712,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.1801,
+     "error": null,
+     "get_requests": 10,
+     "head_requests": 1,
+     "bytes_sent": 69074944,
+     "max_active": 4,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.5497,
+     "error": null,
+     "get_requests": 10,
+     "head_requests": 1,
+     "bytes_sent": 69419008,
+     "max_active": 4,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 35.514,
+    "min": 29.356,
+    "max": 41.298,
+    "stdev": 4.447
+   },
+   "requests_median": 10,
+   "max_active": 4,
+   "gain_pct": -31.8
+  }
+ }
+}

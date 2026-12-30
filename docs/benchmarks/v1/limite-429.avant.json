@@ -1,0 +1,145 @@
+{
+ "schema": "fastnet.benchmark/1",
+ "scenario": "limite-429",
+ "title": "8 Mio, 2 Mio/s par connexion, refus 429 au-delà de 4 connexions",
+ "date": "2026-12-30T00:19:59+00:00",
+ "command": "python scripts/benchmark.py limite-429 --repeat 5",
+ "environment": {
+  "engine": "avant",
+  "commit": "d85da41",
+  "os": "Windows 11 (10.0.26200)",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "cores": 8,
+  "python": "3.12.10",
+  "requests": "2.34.2",
+  "link": "boucle locale (127.0.0.1)"
+ },
+ "size_bytes": 8388608,
+ "server": {
+  "rate": 2097152,
+  "max_parallel": 4,
+  "fail_status": 429,
+  "retry_after": null
+ },
+ "repeat": 5,
+ "results": {
+  "1 connexion": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 4.0976,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 4.0282,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 4.0242,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 4.024,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 4.0256,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 1,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 1.987,
+    "min": 1.952,
+    "max": 1.988,
+    "stdev": 0.016
+   },
+   "requests_median": 1,
+   "max_active": 1,
+   "gain_pct": 0.0
+  },
+  "performance": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 2.171,
+     "error": null,
+     "get_requests": 32,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 4,
+     "rejected": 4
+    },
+    {
+     "seconds": 2.1937,
+     "error": null,
+     "get_requests": 32,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 4,
+     "rejected": 4
+    },
+    {
+     "seconds": 2.1537,
+     "error": null,
+     "get_requests": 32,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 4,
+     "rejected": 4
+    },
+    {
+     "seconds": 1.9765,
+     "error": null,
+     "get_requests": 32,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 4,
+     "rejected": 4
+    },
+    {
+     "seconds": 2.1199,
+     "error": null,
+     "get_requests": 32,
+     "head_requests": 1,
+     "bytes_sent": 8388608,
+     "max_active": 4,
+     "rejected": 4
+    }
+   ],
+   "mib_per_s": {
+    "median": 3.715,
+    "min": 3.647,
+    "max": 4.048,
+    "stdev": 0.16
+   },
+   "requests_median": 32,
+   "max_active": 4,
+   "gain_pct": 87.0
+  }
+ }
+}

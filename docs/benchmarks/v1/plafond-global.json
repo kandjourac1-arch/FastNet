@@ -1,0 +1,201 @@
+{
+ "schema": "fastnet.benchmark/1",
+ "scenario": "plafond-global",
+ "title": "16 Mio, plafond de 8 Mio/s partagé (ligne saturée)",
+ "date": "2026-12-30T00:18:21+00:00",
+ "command": "python scripts/benchmark.py plafond-global --repeat 5",
+ "environment": {
+  "engine": "après",
+  "commit": "d85da41",
+  "os": "Windows 11 (10.0.26200)",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "cores": 8,
+  "python": "3.12.10",
+  "requests": "2.34.2",
+  "link": "boucle locale (127.0.0.1)"
+ },
+ "size_bytes": 16777216,
+ "server": {
+  "global_rate": 8388608
+ },
+ "repeat": 5,
+ "results": {
+  "1 connexion": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 2.0792,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.0082,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 1.9838,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.0778,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 1,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.141,
+     "error": null,
+     "get_requests": 1,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 1,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 7.7,
+    "min": 7.473,
+    "max": 8.065,
+    "stdev": 0.237
+   },
+   "requests_median": 1,
+   "max_active": 1,
+   "gain_pct": 0.0
+  },
+  "performance": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 2.2349,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.2452,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.2142,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.1236,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.2088,
+     "error": null,
+     "get_requests": 8,
+     "head_requests": 1,
+     "bytes_sent": 16777216,
+     "max_active": 8,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 7.226,
+    "min": 7.126,
+    "max": 7.534,
+    "stdev": 0.162
+   },
+   "requests_median": 8,
+   "max_active": 8,
+   "gain_pct": -6.2
+  },
+  "auto": {
+   "errors": 0,
+   "runs": [
+    {
+     "seconds": 2.2079,
+     "error": null,
+     "get_requests": 22,
+     "head_requests": 1,
+     "bytes_sent": 17465344,
+     "max_active": 16,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.3276,
+     "error": null,
+     "get_requests": 16,
+     "head_requests": 1,
+     "bytes_sent": 17301504,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.3051,
+     "error": null,
+     "get_requests": 12,
+     "head_requests": 1,
+     "bytes_sent": 17580032,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.276,
+     "error": null,
+     "get_requests": 12,
+     "head_requests": 1,
+     "bytes_sent": 17563648,
+     "max_active": 8,
+     "rejected": 0
+    },
+    {
+     "seconds": 2.2668,
+     "error": null,
+     "get_requests": 17,
+     "head_requests": 1,
+     "bytes_sent": 17399808,
+     "max_active": 8,
+     "rejected": 0
+    }
+   ],
+   "mib_per_s": {
+    "median": 7.03,
+    "min": 6.874,
+    "max": 7.247,
+    "stdev": 0.141
+   },
+   "requests_median": 16,
+   "max_active": 16,
+   "gain_pct": -8.7
+  }
+ }
+}

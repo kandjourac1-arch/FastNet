@@ -1,88 +1,184 @@
+![FastNet](docs/assets/banner.svg)
+
 # FastNet
 
-FastNet est un moteur d'optimisation réseau et de téléchargement (PC + mobile/Termux) écrit en Python. Il mesure la qualité de la connexion (latence, jitter, perte), en déduit un état de santé et un mode d'autopilote, et télécharge les fichiers avec **parallélisme HTTP Range**, reprise vérifiée, relances maîtrisées et contrôle d'intégrité.
+[![CI](https://github.com/OWNER/fastnet/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/fastnet/actions/workflows/ci.yml)
+[![Docs](https://github.com/OWNER/fastnet/actions/workflows/docs.yml/badge.svg)](https://OWNER.github.io/fastnet/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-## Prérequis
+**Find out why your connection is slow, starting with the Ethernet cable, and download files safely over several connections.**
 
-- Python 3.12 (testé avec 3.12.10)
-- `requests` 2.34.2, `psutil` 7.2.2 (`requirements.txt`)
-- Aucune dépendance de test externe : la suite utilise `unittest`.
+[Français](README.fr.md) · [Documentation](docs/index.md) · [Benchmarks](docs/benchmarks.md) · [Changelog](CHANGELOG.md)
 
-## Démarrage rapide
+> No software can exceed the speed sold by your provider. FastNet never promises a "boost". It measures, says which part is at fault, and uses the capacity you already have.
 
-```powershell
-python main.py help
-python main.py diagnose
-python main.py download URL FICHIER [MODE] [--connections N] [--sha256 HEX]
-python daemon.py [--interval SECONDES] [--once]
+## 30 seconds
+
+Real output on a laptop with an Ethernet fault (messages are in French for now):
+
+```text
+Ethernet - Intel(R) Ethernet Connection (4) I219-LM
+  État       : PAS DE LIEN
+  Maximum    : 1000 Mb/s
+  30 jours   : 93 coupures (dont 24 en 24 h), meilleure vitesse 100 Mb/s, 13 fois en half-duplex
+  Dernière coupure : 2026-12-30 01:26:43
+  (les mises en veille et débranchements volontaires comptent aussi)
+
+  [!!] Aucun lien physique : la carte ne détecte rien au bout du câble.
+       -> Rebranchez les deux bouts jusqu'au clic, puis essayez un autre port de la box et un autre câble.
+  [ !] Lien instable : 24 coupures en 24 h.
+       -> Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box.
+  [ !] Le lien n'a jamais dépassé 100 Mb/s alors que la carte gère 1 Gb/s.
+       -> Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux.
+
+Internet passe actuellement par le Wi-Fi.
 ```
 
-- `MODE` : `auto` (défaut), `eco` (2 connexions), `balanced` (4), `performance` (8).
-- `--connections N` : force N connexions parallèles (entier de 1 à 32).
-- `--sha256 HEX` : vérifie l'empreinte SHA-256 du fichier final (supprimé si elle diffère).
-- En `auto`, la CLI lance d'abord `diagnose` puis choisit le mode adapté à la santé réseau.
+## Why FastNet
 
-### Exemple
+| Problem | What FastNet does |
+|---|---|
+| "My cable is plugged in but slow" | Reads the negotiated speed, duplex, drops and resets, and says what to replace |
+| "Is it my PC, my router or my provider?" | Measures link, router, internet and DNS separately, then gives the first cause to fix |
+| A server limits each connection | Opens more connections only while the total speed really increases |
+| Downloads break halfway | Resumes, and refuses to mix two versions of the remote file |
 
-```powershell
-python main.py download https://example.com/gros-fichier.iso gros.iso performance --connections 4
+What it does **not** do: bypass a provider or server limit, change system settings behind your back, disable security, or speed up a line that is already full.
+
+## Install
+
+Python 3.10 or later.
+
+```bash
+pipx install git+https://github.com/OWNER/fastnet
 ```
 
-Le téléchargement :
-- utilise un seul flux en dessous de 1 Mio, ou si le serveur n'accepte pas `Range` ;
-- découpe les fichiers plus gros en morceaux (256 Kio à 8 Mio selon la taille), avec 2 à 8 connexions (ou `--connections`) ;
-- écrit dans un fichier temporaire préalloué, avec reprise (`<sortie>.parts/meta.json`, `state.json`, `data`) ou `<sortie>.part` en flux unique ;
-- vérifie la cohérence du `Content-Range`, la taille finale, l'espace disque, et relance uniquement les erreurs réessayables en respectant `Retry-After` ;
-- supprime les fichiers temporaires après succès et affiche le débit moyen.
+From a copy of this folder:
 
-## Tests
-
-```powershell
-python -m unittest discover -s tests -v
+```bash
+python -m pip install .
 ```
 
-**48 tests** couvrent : mesure réseau (repli hôte/TCP, perte, hors ligne), santé/autopilote/daemon, moteur d'échec, cache atomique, métriques, validation de `--connections`, découpage, petit fichier, parallèle, HEAD 405/redirections, serveur sans Range, `Content-Range` incohérent, 503 `Retry-After: 0`, 404 non réessayé, fichier vide, reprises flux unique et parallèle (ETag, état corrompu, réponse tronquée), SHA-256, espace disque, CLI, daemon, helpers mobiles.
+**Without installing:** `python -m pip install -r requirements.txt`, then `python main.py ethernet`. This also works in Termux on Android.
 
-## Benchmark
+**Windows, without Python:** double-click `NetBoost.bat`. It opens a local page with the Ethernet card, live link tracking and optional, reversible settings.
 
-Le banc `benchmark.py` + `tests/http_server.py` reproduit un serveur qui limite le débit **par connexion** et compare chaque mode à une référence à 1 connexion.
+<img src="docs/assets/netboost.png" alt="NetBoost showing an Ethernet card without a link" width="600">
 
-```powershell
-python benchmark.py --size-mib 8 --rate-mib 2 --json docs/benchmarks/apres.json --label "mesure"
-python benchmark.py --size-mib 64 --rate-mib 8 --json docs/benchmarks/apres_64mib.json --label "64 MiB"
+## Quick start
+
+```bash
+fastnet ethernet                 # cable, speed, duplex, drops
+fastnet ethernet --watch 120     # move the cable and watch the link live
+fastnet diagnose                 # link, router, internet, DNS, verdict
+fastnet diagnose --load          # also latency under load (uses 5 MB)
+fastnet download https://example.com/file.iso file.iso --sha256 <64 hex digits>
 ```
 
-Résultats mesurés (détail dans `docs/RECHERCHE.md` §10 et `docs/AUDIT.md`) :
+## Commands
 
-| Scénario | eco (2 conn.) | balanced (4 conn.) | performance (8 conn.) | auto |
+| Command | Options |
+|---|---|
+| `ethernet` | `--watch S`, `--days N`, `--json` |
+| `diagnose` | `--load`, `--load-url URL`, `--days N`, `--json` |
+| `download URL FILE [MODE]` | `--connections N` (1–32), `--sha256 HEX`, `--limit RATE` (`500K`, `2M`, bytes/s), `--interface NAME`, `--header 'N: V'`, `--discard-partial`, `--progress text\|json\|none` |
+| `tune` | dry run by default; `--only KEY`, `--apply`, `--yes`, `--json` |
+| `restore` | `--yes`, `--json` |
+| `monitor` | `--interval S`, `--once` |
+
+General options: `--version`, `--state-dir DIR`, `help`.
+
+`MODE` is `auto` (adaptive, default), `eco` (2 connections), `balanced` (4) or `performance` (8).
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Failure |
+| 2 | Wrong usage |
+| 3 | Integrity error |
+| 4 | Disk full or not writable |
+| 5 | Link problem found (`ethernet`) |
+| 130 | Interrupted |
+
+## How it works
+
+```mermaid
+flowchart LR
+  D[Diagnosis<br/>link, router, internet, DNS] --> V[Verdict]
+  U[URL] --> I[Size, Range, ETag]
+  I --> P[Planner<br/>missing bytes]
+  P --> W[Workers<br/>Range + If-Range]
+  W --> F[(File on disk)]
+  W --> C[Controller<br/>measured speed]
+  C -->|more or fewer connections| W
+  F --> S[Size and SHA-256]
+  S --> R[Atomic rename]
+  F -.->|interruption| P
+```
+
+More in [docs/architecture.md](docs/architecture.md).
+
+## Benchmarks
+
+![Speed compared with one connection](docs/assets/benchmarks.svg)
+
+<!-- benchmarks:start -->
+
+| Scenario | 1 connection | `performance` (8) | `auto` | `auto` gain |
 |---|---|---|---|---|
-| 8 Mio, 2 Mio/s/conn. — avant | +0,9 % | −4,5 % | +1,5 % | +0,4 % |
-| 8 Mio, 2 Mio/s/conn. — après (3 mesures) | +58,6 % à +84,6 % | +206,9 % à +238,0 % | +335,4 % à +562,0 % | +355,2 % à +553,0 % |
-| 64 Mio, 8 Mio/s/conn. — après (2 mesures) | +55,7 % à +61,4 % | +146,7 % à +201,1 % | +215,4 % à +236,9 % | +299,7 % à +355,7 % |
+| 8 MiB, 2 MiB/s cap per connection | **2.0** (1.9–2.0) | **8.5** (6.8–11.5) | **7.3** (5.3–8.2) | ×3.7 |
+| 64 MiB, 4 MiB/s cap per connection | **4.0** (3.8–4.0) | **24.3** (20.4–25.9) | **16.5** (14.1–30.7) | ×4.1 |
+| 8 MiB, same cap, 300–400 ms latency | **1.8** (1.8–1.8) | **6.6** (5.0–7.4) | **4.1** (3.7–4.2) | ×2.3 |
+| 8 MiB, same cap, 429 above 4 connections | **1.9** (1.8–2.0) | **6.5** (5.8–7.0) | **5.4** (3.9–5.6) | ×2.9 |
+| 16 MiB, saturated line (8 MiB/s shared) | **7.7** (7.5–8.1) | **7.2** (7.1–7.5) | **7.0** (6.9–7.2) | ×0.9 |
+| 64 MiB, no cap, local loop | **52.1** (45.0–53.7) | **30.6** (26.8–39.1) | **35.5** (29.4–41.3) | ×0.7 |
 
-**Interprétation** : le parallélisme agrège des plafonds par flux ; il n'ajoute pas de bande passante si le goulot est partagé (lien FAI saturé ou plafond par IP). La connexion réelle de la machine de test étant trop lente et instable (RTT 0,5–2,6 s, jitter 0,7–1,6 s, ~10 Ko/s), les gains réels n'ont pas pu être chiffrés ici ; le protocole pour les mesurer sur une vraie connexion est décrit dans `docs/RECHERCHE.md` §10.6.
+Median in MiB/s (min–max), 5 runs, Windows 11, Python 3.12.10, local server.
 
-## Structure
+<!-- benchmarks:end -->
 
-```
-config.py                 constantes et profils
-main.py                   CLI (diagnose, download, help)
-daemon.py                 surveillance continue, journal JSONL, PID
-core/                     network, health, autopilot, engine, failure, cache, metrics, console
-download/                 manager, parallel, resume, verifier
-pc/                       disk, cpu, network_stack
-mobile/                   termux, battery, connectivity (Termux:API)
-tests/                    http_server.py, test_fastnet.py
-benchmark.py              banc de comparaison des modes
-docs/AUDIT.md             défauts, corrections, preuves
-docs/RECHERCHE.md         recherche complète sur l'amélioration du débit
-docs/benchmarks/          résultats JSON avant/après
-logs/fastnet.jsonl        journal du daemon (les 62 premières lignes proviennent de l'ancienne version)
+These numbers come from a local server with known limits, not from the internet. Method, "before" numbers and raw data: [docs/benchmarks.md](docs/benchmarks.md).
+
+```bash
+python scripts/benchmark.py par-connexion-8m
 ```
 
-## Sécurité, fiabilité et limites
+## Limits, plainly
 
-- Les fichiers téléchargés ne sont jamais recollés à partir d'octets incohérents : un `Content-Range` invalide redémarre le flux ou bascule en téléchargement unique.
-- Le journal du daemon est en ajout seul (JSONL) ; le fichier PID est supprimé à la sortie.
-- `logs/fastnet.jsonl` conserve d'anciennes entrées antérieures aux corrections (dont une ligne incohérente documentée dans `docs/AUDIT.md`).
-- FastNet ne contourne pas les limites physiques de l'accès Internet et ne modifie pas les réglages système (BBR, SQM, Wi-Fi, DNS, VPN) : ces méthodes sont recensées avec leurs sources dans `docs/RECHERCHE.md`.
+- **Full line** (`plafond-global` above): several connections gain nothing and cost a little.
+- **Server limiting by address**: same result. Too many connections can even be refused (`429`); FastNet then slows down.
+- **`auto` is not always the fastest.** It starts with 4 connections and needs time to measure. On short files behind a per-connection cap, `performance` wins.
+- **Wi-Fi, cable and router** matter more than any Windows setting. See [docs/tuning.md](docs/tuning.md).
+- HTTP/1.1 only. HTTP/2 and HTTP/3 are [not implemented](docs/roadmap.md).
+- Messages are in French.
+
+## Compared with other tools
+
+Checked in the official manuals on 30 December 2026. Details and sources: [docs/comparison.md](docs/comparison.md).
+
+| | FastNet | curl | wget2 | aria2 |
+|---|---|---|---|---|
+| Splits one file over several connections | yes | no | yes, opt-in | yes |
+| Connections adapt to measured speed | yes | – | no | no |
+| Checks a hash you give | yes | no | Metalink | yes |
+| HTTP/2 | no | yes | yes | no |
+| Several mirrors, BitTorrent | no | no | Metalink | yes |
+| Explains Ethernet and Wi-Fi faults | yes | no | no | no |
+
+For scripts, FTP, HTTP/2 or torrents, use those tools: they are older and cover more.
+
+## Troubleshooting
+
+| Symptom | Try |
+|---|---|
+| Link at 100 Mb/s on a gigabit card | Another cable (Cat 5e or better, 8 wires), then another router port |
+| Link drops | `fastnet ethernet --watch 120` while moving each end |
+| Exit code 5 | A link problem was found: read the advice printed |
+| `Reprise impossible` | The remote file changed; the download restarts cleanly |
+
+Full guide: [docs/troubleshooting.md](docs/troubleshooting.md). Questions: [docs/faq.md](docs/faq.md).
+
+## Project
+
+[Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Governance](GOVERNANCE.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)
