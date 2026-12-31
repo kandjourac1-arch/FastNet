@@ -1,0 +1,16 @@
+
+Ethernet - Intel(R) Ethernet Connection (4) I219-LM
+  État       : PAS DE LIEN
+  Maximum    : 1000 Mb/s
+  30 jours   : 93 coupures (dont 23 en 24 h), meilleure vitesse 100 Mb/s, 13 fois en half-duplex
+  Dernière coupure : 2026-12-30 01:26:43
+  (les mises en veille et débranchements volontaires comptent aussi)
+
+  [!!] Aucun lien physique : la carte ne détecte rien au bout du câble.
+       -> Rebranchez les deux bouts jusqu'au clic, puis essayez un autre port de la box et un autre câble.
+  [ !] Lien instable : 23 coupures en 24 h.
+       -> Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box.
+  [ !] Le lien n'a jamais dépassé 100 Mb/s alors que la carte gère 1 Gb/s.
+       -> Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux.
+
+Internet passe actuellement par le Wi-Fi.

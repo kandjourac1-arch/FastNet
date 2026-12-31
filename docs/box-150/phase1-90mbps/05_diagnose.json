@@ -1,0 +1,185 @@
+﻿{
+  "schema": "fastnet.diagnose/1",
+  "measured_at": "2026-12-30T14:13:31+00:00",
+  "samples": 20,
+  "internet": [
+    {
+      "target": "cloudflare",
+      "sent": 20,
+      "received": 19,
+      "loss_pct": 5.0,
+      "p50_ms": 119.26,
+      "p95_ms": 381.26,
+      "mean_ms": 161.79,
+      "min_ms": 44.64,
+      "max_ms": 381.26,
+      "jitter_ms": 65.38,
+      "complete": true,
+      "method": "icmp"
+    },
+    {
+      "target": "google",
+      "sent": 20,
+      "received": 18,
+      "loss_pct": 10.0,
+      "p50_ms": 278.21,
+      "p95_ms": 462.38,
+      "mean_ms": 286.17,
+      "min_ms": 124.42,
+      "max_ms": 462.38,
+      "jitter_ms": 97.81,
+      "complete": true,
+      "method": "icmp"
+    }
+  ],
+  "first_request": {
+    "dns_ms": 218.48,
+    "tcp_ms": 82.86,
+    "tls_ms": 470.76,
+    "ttfb_ms": 459.68,
+    "failed_at": null
+  },
+  "link": {
+    "adapters": [
+      {
+        "name": "Ethernet",
+        "description": "Intel(R) Ethernet Connection (4) I219-LM",
+        "kind": "ethernet",
+        "enabled": true,
+        "up": true,
+        "speed_mbps": 100,
+        "max_mbps": 1000,
+        "duplex": "full",
+        "autoneg": true,
+        "eee": false,
+        "ip": "ok",
+        "default_route": true,
+        "errors": 0,
+        "history": {
+          "days": 30,
+          "down": 100,
+          "down_24h": 25,
+          "up": 108,
+          "half_duplex": 16,
+          "best_mbps": 100,
+          "last_down": "2026-12-30T14:57:36",
+          "resets": 57
+        },
+        "wifi": null,
+        "findings": [
+          {
+            "code": "unstable",
+            "severity": "error",
+            "title": "Lien instable : 25 coupures en 24 h.",
+            "action": "Remplacez le c├óble en premier (Cat 5e ou mieux), puis testez un autre port de la box."
+          },
+          {
+            "code": "below_capability",
+            "severity": "warn",
+            "title": "Le lien est n├®goci├® ├á 100 Mb/s alors que la carte g├¿re 1 Gb/s.",
+            "action": "V├®rifiez si le port de la box est gigabit. Si oui, le c├óble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux."
+          }
+        ]
+      },
+      {
+        "name": "Wi-Fi 2",
+        "description": "Intel(R) Dual Band Wireless-AC 8265 #2",
+        "kind": "wifi",
+        "enabled": true,
+        "up": false,
+        "speed_mbps": null,
+        "max_mbps": null,
+        "duplex": null,
+        "autoneg": null,
+        "eee": null,
+        "ip": "none",
+        "default_route": false,
+        "errors": 0,
+        "history": null,
+        "wifi": null
+      }
+    ]
+  },
+  "gateway": {
+    "sent": 20,
+    "received": 20,
+    "loss_pct": 0.0,
+    "p50_ms": 2.89,
+    "p95_ms": 5.5,
+    "mean_ms": 3.05,
+    "min_ms": 1.35,
+    "max_ms": 6.44,
+    "jitter_ms": 1.42,
+    "complete": true,
+    "method": "icmp"
+  },
+  "dns": {
+    "system": {
+      "median_ms": 596.34,
+      "failures": 0,
+      "queries": 5
+    },
+    "cloudflare": {
+      "median_ms": null,
+      "failures": 5,
+      "queries": 5
+    },
+    "google": {
+      "median_ms": 227.82,
+      "failures": 0,
+      "queries": 5
+    },
+    "quad9": {
+      "median_ms": 212.96,
+      "failures": 0,
+      "queries": 5
+    }
+  },
+  "bufferbloat": null,
+  "network": {
+    "online": true,
+    "latency": 119.26,
+    "jitter": 65.38,
+    "packet_loss": 5.0,
+    "probe": "icmp"
+  },
+  "health": {
+    "status": "good",
+    "score": 75
+  },
+  "mode": "balanced",
+  "causes": [
+    {
+      "code": "unstable",
+      "severity": "error",
+      "title": "Lien instable : 25 coupures en 24 h.",
+      "action": "Remplacez le c├óble en premier (Cat 5e ou mieux), puis testez un autre port de la box.",
+      "layer": "link"
+    },
+    {
+      "code": "below_capability",
+      "severity": "warn",
+      "title": "Le lien est n├®goci├® ├á 100 Mb/s alors que la carte g├¿re 1 Gb/s.",
+      "action": "V├®rifiez si le port de la box est gigabit. Si oui, le c├óble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux.",
+      "layer": "link"
+    },
+    {
+      "code": "internet",
+      "severity": "warn",
+      "title": "Acc├¿s Internet lent ou instable : 119.26 ms, 5.0 % de perte.",
+      "action": "Si la liaison PC-box est saine, le fournisseur ou la 4G est en cause.",
+      "layer": "internet"
+    },
+    {
+      "code": "dns_slow",
+      "severity": "info",
+      "title": "DNS quad9 plus rapide de 383 ms.",
+      "action": "Gain ├á l'ouverture des sites uniquement, aucun effet sur le d├®bit.",
+      "layer": "dns"
+    }
+  ],
+  "verdict": "unstable",
+  "errors": [],
+  "partial": false,
+  "duration_s": 18.83
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "fastnet.info/1",
+  "fastnet": "1.0.0",
+  "python": {
+    "version": "3.12.10",
+    "implementation": "CPython"
+  },
+  "system": {
+    "os": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "cpus": 8
+  },
+  "memory": {
+    "total": 8456298496,
+    "available": 1097084928,
+    "used_percent": 87.0
+  },
+  "state": {
+    "dir": "C:\\Users\\KANDRAX\\AppData\\Local\\FastNet",
+    "free": 131200708608,
+    "log_file": "C:\\Users\\KANDRAX\\AppData\\Local\\FastNet\\logs\\fastnet.jsonl",
+    "log_size": 0,
+    "tune_backup": false
+  },
+  "limits": {
+    "max_connections": 32,
+    "chunk_size": 65536,
+    "min_parallel_size": 1048576,
+    "max_chunks": 4096,
+    "connect_timeout": 15,
+    "ping_samples": 20,
+    "max_redirects": 10,
+    "daemon_interval": 5
+  },
+  "modes": {
+    "auto": {
+      "workers": 16,
+      "start": 4,
+      "timeout": 40,
+      "retries": 5
+    },
+    "eco": {
+      "workers": 2,
+      "timeout": 45,
+      "retries": 2
+    },
+    "balanced": {
+      "workers": 4,
+      "timeout": 40,
+      "retries": 3
+    },
+    "performance": {
+      "workers": 8,
+      "timeout": 30,
+      "retries": 5
+    }
+  },
+  "environment": {
+    "state_dir_overridden": false,
+    "proxy": {
+      "no_proxy": "127.0.0.1,localhost,::1"
+    },
+    "user_agent": "FastNet/1.0.0"
+  },
+  "features": 113
+}

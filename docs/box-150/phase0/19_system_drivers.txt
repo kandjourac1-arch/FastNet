@@ -1,0 +1,69 @@
+﻿=== 2026-12-30 09:13:01 ===
+
+
+Manufacturer        : Dell Inc.
+Model               : Latitude 7490
+TotalPhysicalMemory : 8456298496
+
+
+
+
+
+
+Caption        : Microsoft Windows 11 Professionnel
+Version        : 10.0.26200
+BuildNumber    : 26200
+LastBootUpTime : 29/12/2026 17:38:22
+
+
+
+
+
+
+Name                 : Ethernet
+InterfaceDescription : Intel(R) Ethernet Connection (4) I219-LM
+Status               : Up
+LinkSpeed            : 100 Mbps
+DriverProvider       : Intel
+DriverVersion        : 12.19.2.64
+DriverDate           : 2025-02-19
+DriverFileName       : e1d.sys
+
+Name                 : Wi-Fi 2
+InterfaceDescription : Intel(R) Dual Band Wireless-AC 8265 #2
+Status               : Disconnected
+LinkSpeed            : 6 Mbps
+DriverProvider       : Intel
+DriverVersion        : 20.70.25.2
+DriverDate           : 2021-06-22
+DriverFileName       : Netwtw06.sys
+
+Name                 : Connexion réseau Bluetooth
+InterfaceDescription : Bluetooth Device (Personal Area Network)
+Status               : Disconnected
+LinkSpeed            : 3 Mbps
+DriverProvider       : Microsoft
+DriverVersion        : 10.0.26100.8972
+DriverDate           : 2006-06-21
+DriverFileName       : bthpan.sys
+
+
+
+
+
+
+DeviceName         : Intel(R) Ethernet Connection (4) I219-LM
+DriverVersion      : 12.19.2.64
+DriverDate         : 19/02/2025 01:00:00
+DriverProviderName : Intel
+InfName            : oem40.inf
+
+DeviceName         : Intel(R) Dual Band Wireless-AC 8265
+DriverVersion      : 20.70.25.2
+DriverDate         : 22/06/2021 01:00:00
+DriverProviderName : Intel
+InfName            : oem20.inf
+
+
+
+

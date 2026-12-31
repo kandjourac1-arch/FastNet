@@ -1,0 +1,46 @@
+{
+  "schema": "fastnet.ethernet/1",
+  "adapters": [
+    {
+      "name": "Ethernet",
+      "description": "Intel(R) Ethernet Connection (4) I219-LM",
+      "kind": "ethernet",
+      "enabled": true,
+      "up": true,
+      "speed_mbps": 100,
+      "max_mbps": 1000,
+      "duplex": "full",
+      "autoneg": true,
+      "eee": true,
+      "ip": "ok",
+      "default_route": true,
+      "errors": 0,
+      "history": {
+        "days": 30,
+        "down": 96,
+        "down_24h": 26,
+        "up": 104,
+        "half_duplex": 15,
+        "best_mbps": 100,
+        "last_down": "2026-12-30T08:48:14",
+        "resets": 57
+      },
+      "wifi": null,
+      "findings": [
+        {
+          "code": "unstable",
+          "severity": "error",
+          "title": "Lien instable : 26 coupures en 24 h.",
+          "action": "Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box."
+        },
+        {
+          "code": "below_capability",
+          "severity": "warn",
+          "title": "Le lien est négocié à 100 Mb/s alors que la carte gère 1 Gb/s.",
+          "action": "Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux."
+        }
+      ]
+    }
+  ],
+  "active": "ethernet"
+}

@@ -1,0 +1,85 @@
+﻿Généré : 2026-12-30T15:38:12.4417135+01:00
+
+Name     Status LinkSpeed FullDuplex
+----     ------ --------- ----------
+Ethernet Up     100 Mbps        True
+Wi-Fi 2  Up     19.5 Mbps      False
+
+
+
+
+    Nom                   : Wi-Fi 2
+    SSID                  : FamilleCissoko
+       Point d'acc├¿s dÔÇÖidentificateur SSID (Service Set Identifier)                 : 98:a9:42:b6:20:e1
+    Bande                   : 2,4┬áGHz
+    Canal                : 1
+    Type de radio            ┬á: 802.11n
+    Signal                ┬á: 32% 
+
+
+
+TimeCreated         ProviderName              Id Message                                                                                                                            
+-----------         ------------              -- -------                                                                                                                            
+30/12/2026 15:38:12 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:38:09 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 6 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:37:48 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:37:27 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:37:24 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 5 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:37:04 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:36:39 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:36:36 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 4 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:36:18 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:35:54 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:35:51 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 3 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:35:33 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:34:57 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:34:55 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 2 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:34:42 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:34:06 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:34:04 Microsoft-Windows-NDIS 10400 La réinitialisation de l'interface réseau «Intel(R) Ethernet Connection (4) I219-LM» a commencé. Le temps de la réinitialisation   
+                                                 du matériel, la connectivité réseau sera momentanément interrompue. Motif: The network driver requested that it be reset. Cette    
+                                                 interface réseau a été réinitialisé 1 fois depuis sa dernière initialisation.                                                      
+30/12/2026 15:33:53 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+30/12/2026 15:30:12 e1dexpress                33 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link has been established at 100Mbps full duplex.                                                                         
+                                                                                                                                                                                    
+30/12/2026 15:30:10 e1dexpress                27 Intel(R) Ethernet Connection (4) I219-LM                                                                                           
+                                                  Network link is disconnected.                                                                                                     
+                                                                                                                                                                                    
+
+
+

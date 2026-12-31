@@ -1,0 +1,209 @@
+{
+  "schema": "fastnet.diagnose/1",
+  "measured_at": "2026-12-30T07:50:03+00:00",
+  "samples": 20,
+  "internet": [
+    {
+      "target": "cloudflare",
+      "sent": 6,
+      "received": 3,
+      "loss_pct": 50.0,
+      "p50_ms": 1225.81,
+      "p95_ms": 1444.83,
+      "mean_ms": 1237.17,
+      "min_ms": 1040.87,
+      "max_ms": 1444.83,
+      "jitter_ms": 201.98,
+      "complete": false,
+      "method": "icmp"
+    },
+    {
+      "target": "google",
+      "sent": 6,
+      "received": 4,
+      "loss_pct": 33.3,
+      "p50_ms": 1677.51,
+      "p95_ms": 1971.67,
+      "mean_ms": 1619.5,
+      "min_ms": 1151.29,
+      "max_ms": 1971.67,
+      "jitter_ms": 414.44,
+      "complete": false,
+      "method": "icmp"
+    }
+  ],
+  "first_request": {
+    "dns_ms": 598.14,
+    "tcp_ms": 1063.59,
+    "tls_ms": 1217.46,
+    "ttfb_ms": 3882.13,
+    "failed_at": null
+  },
+  "link": {
+    "adapters": [
+      {
+        "name": "Ethernet",
+        "description": "Intel(R) Ethernet Connection (4) I219-LM",
+        "kind": "ethernet",
+        "enabled": true,
+        "up": false,
+        "speed_mbps": null,
+        "max_mbps": 1000,
+        "duplex": null,
+        "autoneg": true,
+        "eee": true,
+        "ip": "none",
+        "default_route": false,
+        "errors": 0,
+        "history": {
+          "days": 30,
+          "down": 96,
+          "down_24h": 26,
+          "up": 103,
+          "half_duplex": 15,
+          "best_mbps": 100,
+          "last_down": "2026-12-30T08:48:14",
+          "resets": 56
+        },
+        "wifi": null,
+        "findings": [
+          {
+            "code": "no_link",
+            "severity": "error",
+            "title": "Aucun lien physique : la carte ne détecte rien au bout du câble.",
+            "action": "Rebranchez les deux bouts jusqu'au clic, puis essayez un autre port de la box et un autre câble."
+          },
+          {
+            "code": "unstable",
+            "severity": "warn",
+            "title": "Lien instable : 26 coupures en 24 h.",
+            "action": "Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box."
+          },
+          {
+            "code": "below_capability",
+            "severity": "warn",
+            "title": "Le lien n'a jamais dépassé 100 Mb/s alors que la carte gère 1 Gb/s.",
+            "action": "Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux."
+          }
+        ]
+      },
+      {
+        "name": "Wi-Fi 2",
+        "description": "Intel(R) Dual Band Wireless-AC 8265 #2",
+        "kind": "wifi",
+        "enabled": true,
+        "up": true,
+        "speed_mbps": 144.4,
+        "max_mbps": null,
+        "duplex": null,
+        "autoneg": null,
+        "eee": null,
+        "ip": "ok",
+        "default_route": true,
+        "errors": 0,
+        "history": null,
+        "wifi": {
+          "signal_pct": 99,
+          "band_ghz": 2,
+          "channel": 6
+        }
+      }
+    ]
+  },
+  "gateway": {
+    "sent": 20,
+    "received": 20,
+    "loss_pct": 0.0,
+    "p50_ms": 5.32,
+    "p95_ms": 13.68,
+    "mean_ms": 7.59,
+    "min_ms": 3.46,
+    "max_ms": 34.33,
+    "jitter_ms": 6.01,
+    "complete": true,
+    "method": "icmp"
+  },
+  "dns": {
+    "system": {
+      "median_ms": 1201.34,
+      "failures": 2,
+      "queries": 5
+    },
+    "cloudflare": {
+      "median_ms": null,
+      "failures": 5,
+      "queries": 5
+    },
+    "google": {
+      "median_ms": 1191.38,
+      "failures": 1,
+      "queries": 5
+    },
+    "quad9": {
+      "median_ms": 1127.76,
+      "failures": 1,
+      "queries": 5
+    }
+  },
+  "bufferbloat": null,
+  "network": {
+    "online": true,
+    "latency": 1677.51,
+    "jitter": 414.44,
+    "packet_loss": 33.3,
+    "probe": "icmp"
+  },
+  "health": {
+    "status": "poor",
+    "score": 0
+  },
+  "mode": "eco",
+  "causes": [
+    {
+      "code": "wifi_24ghz",
+      "severity": "warn",
+      "title": "Wi-Fi en 2,4 GHz : bande lente et encombrée.",
+      "action": "Utilisez le 5 GHz si la box le propose.",
+      "layer": "link"
+    },
+    {
+      "code": "internet",
+      "severity": "warn",
+      "title": "Accès Internet lent ou instable : 1677.51 ms, 33.3 % de perte.",
+      "action": "Si la liaison PC-box est saine, le fournisseur ou la 4G est en cause.",
+      "layer": "internet"
+    },
+    {
+      "code": "no_link",
+      "severity": "error",
+      "title": "Aucun lien physique : la carte ne détecte rien au bout du câble.",
+      "action": "Rebranchez les deux bouts jusqu'au clic, puis essayez un autre port de la box et un autre câble.",
+      "layer": "link"
+    },
+    {
+      "code": "unstable",
+      "severity": "warn",
+      "title": "Lien instable : 26 coupures en 24 h.",
+      "action": "Remplacez le câble en premier (Cat 5e ou mieux), puis testez un autre port de la box.",
+      "layer": "link"
+    },
+    {
+      "code": "below_capability",
+      "severity": "warn",
+      "title": "Le lien n'a jamais dépassé 100 Mb/s alors que la carte gère 1 Gb/s.",
+      "action": "Vérifiez si le port de la box est gigabit. Si oui, le câble n'a que 4 fils utilisables : remplacez-le par un Cat 5e ou mieux.",
+      "layer": "link"
+    },
+    {
+      "code": "dns_slow",
+      "severity": "info",
+      "title": "DNS quad9 plus rapide de 74 ms.",
+      "action": "Gain à l'ouverture des sites uniquement, aucun effet sur le débit.",
+      "layer": "dns"
+    }
+  ],
+  "verdict": "wifi_24ghz",
+  "errors": [],
+  "partial": false,
+  "duration_s": 20.81
+}

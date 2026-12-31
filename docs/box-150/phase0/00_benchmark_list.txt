@@ -1,0 +1,7 @@
+par-connexion-8m     8 Mio, plafond de 2 Mio/s par connexion
+par-connexion-64m    64 Mio, plafond de 4 Mio/s par connexion
+plafond-global       16 Mio, plafond de 8 Mio/s partagé (ligne saturée)
+latence-300ms        8 Mio, 2 Mio/s par connexion, 300 à 400 ms avant le premier octet
+ligne-lente          1,5 Mio, ligne mobile dégradée (160 Ko/s partagés, 0,8 à 1,6 s de latence)
+limite-429           8 Mio, 2 Mio/s par connexion, refus 429 au-delà de 4 connexions
+sans-plafond         64 Mio, sans plafond (coût propre de FastNet en local)

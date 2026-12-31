@@ -123,6 +123,15 @@ def windows_settings(facts: dict[str, Any]) -> list[Setting]:
                 )
             ),
             lambda _, current: f"La valeur actuelle « {current} » bride la fenêtre de réception.",
+        ),
+        Setting(
+            "rss",
+            "Receive Side Scaling (RSS)",
+            "Répartit la charge réseau sur plusieurs cœurs CPU.",
+            "Enabled",
+            lambda: _powershell("[string]@((Get-NetAdapterRss -Name $env:FASTNET_NAME).Enabled)[0]", name=_ethernet(facts or {})["name"] if _ethernet(facts or {}) else ""),
+            lambda value: _require(_powershell("Enable-NetAdapterRss -Name $env:FASTNET_NAME", name=_ethernet(facts or {})["name"] if _ethernet(facts or {}) else "")),
+            lambda *_: "RSS désactivé sur une carte capable de le gérer.",
         )
     ]
     adapter = _ethernet(facts)

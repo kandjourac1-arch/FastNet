@@ -1,0 +1,53 @@
+{
+ "size_bytes": 262144,
+ "runs": [
+  {
+   "endpoint": "cloudflare",
+   "run": 1,
+   "status": null,
+   "secs": 23.61,
+   "mbps_avg": null,
+   "err": "ConnectionError: ('Connection aborted.', TimeoutError('The write operation timed out'))"
+  },
+  {
+   "endpoint": "cloudflare",
+   "run": 2,
+   "status": 200,
+   "secs": 31.35,
+   "mbps_avg": 0.07,
+   "err": null
+  },
+  {
+   "endpoint": "cloudflare",
+   "run": 3,
+   "status": null,
+   "secs": 10.18,
+   "mbps_avg": null,
+   "err": "ConnectionError: ('Connection aborted.', ConnectionResetError(10054, 'Une connexion existante a dû être fermée par l’hôte distant', None,"
+  },
+  {
+   "endpoint": "httpbin",
+   "run": 1,
+   "status": 200,
+   "secs": 36.93,
+   "mbps_avg": 0.06,
+   "err": null
+  },
+  {
+   "endpoint": "httpbin",
+   "run": 2,
+   "status": 200,
+   "secs": 36.03,
+   "mbps_avg": 0.06,
+   "err": null
+  },
+  {
+   "endpoint": "httpbin",
+   "run": 3,
+   "status": 200,
+   "secs": 33.87,
+   "mbps_avg": 0.06,
+   "err": null
+  }
+ ]
+}

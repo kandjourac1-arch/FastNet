@@ -1,0 +1,52 @@
+{
+ "captured_at_local": "2026-12-30 09:13:02",
+ "source": "http://192.168.1.1/reqproc/proc_get (lecture seule, sans authentification)",
+ "system_status": {
+  "platform_version": "V3T",
+  "sim_status": "normal",
+  "network_type": "LTE",
+  "service_status": "ok",
+  "plmn": "Orange",
+  "plmn_id": "61101",
+  "cell_id": "51",
+  "enode_id": "1243",
+  "phy_cell_id": "21",
+  "band": "3",
+  "rsrp": "-94",
+  "rsrq": "-12",
+  "sinr": "2.30",
+  "roam": "Home",
+  "tz_lock_current_cellid": "Home",
+  "mcs": "20",
+  "cqi": "9",
+  "rssi": "-62",
+  "wan_ip": "10.63.216.251",
+  "lte_band": "3",
+  "uplink_rate": "275877",
+  "downlink_rate": "240500",
+  "uplink_traffic": "2776821974686",
+  "downlink_traffic": "346782736902",
+  "limit_switch": "1",
+  "main_antenna": "0",
+  "sub_antenna": "0",
+  "only_antenna": "0",
+  "dns": "197.149.221.6,197.149.220.6",
+  "online_time": "1665",
+  "gateway": "10.63.216.251",
+  "netmask": "255.0.0.0"
+ },
+ "radio": {
+  "network_type": "LTE",
+  "web_signal": "4",
+  "rssi": "-94",
+  "sta_count": "7",
+  "ppp_status": "ppp_connected",
+  "realtime_rx_thrpt": "240500",
+  "realtime_tx_thrpt": "",
+  "network_provider": "Orange",
+  "sim_plmn": "61101"
+ },
+ "version": {
+  "cr_version": "CPE_S20_RR21S_CAN_B-P24U02"
+ }
+}

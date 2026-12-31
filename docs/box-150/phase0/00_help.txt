@@ -1,0 +1,49 @@
+FastNet 1.0.0
+
+Commandes :
+
+  fastnet ethernet  [--watch S] [--days N] [--json]
+      Câble, vitesse négociée, duplex, coupures, et quoi faire.
+      --watch S : suit le lien en direct pendant S secondes.
+
+  fastnet diagnose  [--load] [--load-url URL] [--json]
+      Lien, box, Internet, DNS, première requête, verdict.
+      --load : mesure aussi la latence sous charge (consomme 5 Mo).
+
+  fastnet download URL FICHIER [MODE] [options]
+      MODE : auto (défaut, adaptatif), eco (2), balanced (4), performance (8).
+      --connections N   nombre fixe de connexions (1 à 32)
+      --sha256 HEX      empreinte attendue
+      --limit DEBIT     plafond, par exemple 500K ou 2M (octets/s)
+      --interface NOM   fait partir le transfert par cette carte
+      --header 'N: V'   en-tête privé, jamais envoyé à un autre hôte
+      --discard-partial n'enregistre pas la progression après un échec
+      --progress json   progression en JSON Lines
+
+  fastnet tune      [--only CLE] [--apply] [--yes] [--json]
+      Simulation par défaut. --apply demande confirmation et sauvegarde.
+
+  fastnet restore   [--yes] [--json]
+      Remet les valeurs d'origine sauvegardées par tune.
+
+  fastnet monitor   [--interval S] [--once]
+      Surveillance continue (équivalent : python daemon.py).
+
+  fastnet info      [--json]
+      Système, mémoire, dossier d'état, limites du moteur, proxys, version.
+
+  fastnet fileinfo  FICHIER [--algo ALGO]... [--json]
+      Taille, type réel (contenu, pas seulement nom), entropie, empreintes.
+      ALGO : md5, sha1, sha256 (défaut), sha384, sha512, blake2b, sha3_256.
+
+  fastnet urlinfo   URL [--json]
+      Décompose une adresse, masque les secrets, signale les risques. Hors ligne.
+
+  fastnet features  [--filter TEXTE] [--json]
+      Catalogue des fonctionnalités de la boîte à outils.
+
+Options générales : --version, --state-dir DOSSIER, help
+
+Codes de sortie : 0 succès, 1 échec, 2 usage, 3 intégrité, 4 disque,
+5 problème de liaison détecté, 130 interruption.
+

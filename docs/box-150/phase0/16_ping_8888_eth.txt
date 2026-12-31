@@ -1,0 +1,27 @@
+
+Envoi d'une requˆte 'Ping'  8.8.8.8 avec 32 octets de donn‚esÿ:
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=299 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=618 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=121 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=272 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=123 ms TTL=107
+D‚lai d'attente de la demande d‚pass‚.
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=367 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=261 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=540 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=286 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=437 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=195 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=220 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=134 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=115 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=215 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=138 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=248 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=223 ms TTL=107
+R‚ponse de 8.8.8.8ÿ: octets=32 temps=426 ms TTL=107
+
+Statistiques Ping pour 8.8.8.8:
+    Paquetsÿ: envoy‚s = 20, re‡us = 19, perdus = 1 (perte 5%),
+Dur‚e approximative des boucles en millisecondes :
+    Minimum = 115ms, Maximum = 618ms, Moyenne = 275ms

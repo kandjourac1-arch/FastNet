@@ -1,0 +1,27 @@
+
+Envoi d'une requˆte 'Ping'  1.1.1.1 avec 32 octets de donn‚esÿ:
+D‚lai d'attente de la demande d‚pass‚.
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=82 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=190 ms TTL=249
+D‚lai d'attente de la demande d‚pass‚.
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=40 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=62 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=40 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=29 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=47 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=74 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=181 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=48 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=24 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=32 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=65 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=71 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=29 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=146 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=79 ms TTL=249
+R‚ponse de 1.1.1.1ÿ: octets=32 temps=65 ms TTL=249
+
+Statistiques Ping pour 1.1.1.1:
+    Paquetsÿ: envoy‚s = 20, re‡us = 18, perdus = 2 (perte 10%),
+Dur‚e approximative des boucles en millisecondes :
+    Minimum = 24ms, Maximum = 190ms, Moyenne = 72ms

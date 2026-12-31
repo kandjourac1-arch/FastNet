@@ -1,0 +1,31 @@
+
+╔══════════════════════════════════════════════╗
+║              FASTNET MOBILE                  ║
+║          NETWORK AUTOPILOT ENGINE             ║
+╚══════════════════════════════════════════════╝
+
+ Heure : 08:44:50
+
+┌──────────── RÉSEAU ────────────┐
+│ Etat       : ONLINE
+│ Latence    : 357.45 ms
+│ Jitter     : 132.59 ms
+│ Perte      : 0.0 %
+└────────────────────────────────┘
+
+┌──────────── SANTÉ ─────────────┐
+│ Qualité    : UNSTABLE
+│ Score      : 40/100
+│ [████████░░░░░░░░░░░░]
+└────────────────────────────────┘
+
+┌────────── AUTOPILOT ───────────┐
+│ Mode       : ECO
+│ Adaptation : PROTECTION
+│ Action     : Réduction des workers / économie réseau
+└────────────────────────────────┘
+
+ FastNet surveille le réseau en continu...
+ Actualisation : 5 secondes
+
+ CTRL+C = arrêter FastNet

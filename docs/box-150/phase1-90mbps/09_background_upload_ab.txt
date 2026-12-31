@@ -1,0 +1,15 @@
+Test A/B navigation arrière-plan, 30/12/2026 ~15:25 (UTC+1)
+Cible : https://speed.cloudflare.com/__down?bytes=2000000 (2 000 000 octets)
+Format : mode size_bytes speed_Bps time_s http_code
+
+A1 normal 2000000 409733 4.881232 200
+B1 gdrive_suspended 2000000 461939 4.329599 200
+A2 normal 2000000 227038 8.809091 200
+B2 gdrive_suspended 2000000 250985 7.968615 200
+
+Débit : 409733 o/s = 3,28 Mbit/s ; 461939 o/s = 3,70 Mbit/s (+12,7 %)
+        227038 o/s = 1,82 Mbit/s ; 250985 o/s = 2,01 Mbit/s (+10,5 %)
+GoogleDriveFS (PID 9176 et 15524) a été suspendu pendant B1/B2 puis repris immédiatement.
+Mesure de trafic Ethernet au repos avant/après : émission continue ~1,4–1,9 Mbit/s,
+dont ~0,92 Mbit/s attribués à GoogleDriveFS (suspension de 5 s : 286 807 -> 181 457 o/s).
+Débit descendant encore très loin de 90 Mbit/s : plafond radio LTE.

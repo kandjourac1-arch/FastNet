@@ -1,0 +1,22 @@
+﻿
+
+Name                 : Ethernet
+Status               : Up
+LinkSpeed            : 100 Mbps
+MediaType            : 802.3
+InterfaceDescription : Intel(R) Ethernet Connection (4) I219-LM
+
+Name                 : Wi-Fi 2
+Status               : Disconnected
+LinkSpeed            : 6 Mbps
+MediaType            : Native 802.11
+InterfaceDescription : Intel(R) Dual Band Wireless-AC 8265 #2
+
+Name                 : Connexion réseau Bluetooth
+Status               : Disconnected
+LinkSpeed            : 3 Mbps
+MediaType            : 802.3
+InterfaceDescription : Bluetooth Device (Personal Area Network)
+
+
+

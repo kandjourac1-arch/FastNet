@@ -1,0 +1,33 @@
+{
+  "schema": "fastnet.tune/1",
+  "settings": [
+    {
+      "key": "tcp-autotuning",
+      "title": "Autotuning TCP sur « normal »",
+      "effect": "Utile seulement s'il a été dégradé ; nul sinon.",
+      "current": "Normal",
+      "wanted": "Normal",
+      "status": "déjà bon",
+      "reason": null
+    },
+    {
+      "key": "ethernet-autoneg",
+      "title": "Négociation Ethernet automatique",
+      "effect": "Rétablit la vitesse et le duplex normaux si la carte était forcée ; nul sinon.",
+      "current": "0",
+      "wanted": "0",
+      "status": "déjà bon",
+      "reason": null
+    },
+    {
+      "key": "ethernet-eee",
+      "title": "Désactiver l'Ethernet économe en énergie (EEE)",
+      "effect": "Peut supprimer des microcoupures avec certaines box. Aucun gain de débit.",
+      "current": "1",
+      "wanted": "0",
+      "status": "à modifier",
+      "reason": "26 coupures en 24 h : à essayer après avoir changé le câble."
+    }
+  ],
+  "applied": null
+}

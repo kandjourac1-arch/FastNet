@@ -1,0 +1,27 @@
+
+Envoi d'une requˆte 'Ping'  192.168.1.1 avec 32 octets de donn‚esÿ:
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=4 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=3 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=3 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps<1ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=4 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=13 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=7 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=2 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=7 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=2 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=1 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=4 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=3 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=6 ms TTL=64
+R‚ponse de 192.168.1.1ÿ: octets=32 temps=7 ms TTL=64
+
+Statistiques Ping pour 192.168.1.1:
+    Paquetsÿ: envoy‚s = 20, re‡us = 20, perdus = 0 (perte 0%),
+Dur‚e approximative des boucles en millisecondes :
+    Minimum = 0ms, Maximum = 13ms, Moyenne = 3ms

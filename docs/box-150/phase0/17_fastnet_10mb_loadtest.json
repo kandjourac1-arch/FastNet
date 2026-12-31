@@ -1,0 +1,44 @@
+{
+ "url": "http://ping.online.net/10Mo.dat",
+ "mode": "auto",
+ "connections": 1,
+ "wall_s": 86.38,
+ "exit": 0,
+ "fastnet_tail": [
+  "{\"event\": \"progress\", \"downloaded\": 9961472, \"total\": 10000000, \"connections\": 1}",
+  "{\"event\": \"progress\", \"downloaded\": 10000000, \"total\": 10000000, \"connections\": 1}",
+  "{\"event\": \"message\", \"text\": \"Terminé : 9.54 MiB reçus en 85.26 s (0.11 MiB/s, 0.9 Mb/s, 0 nouvelle(s) tentative(s)).\"}",
+  "{\"event\": \"done\", \"path\": \"C:\\\\Users\\\\KANDRAX\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\fastnet_real\\\\eth_po_10mb_c1_loadtest.bin\", \"uptime\": 85.26, \"downloaded\": 10000000, \"errors\": 0, \"retries\": 0, \"average_speed\": 117291.67}"
+ ],
+ "file_size": 10000000,
+ "idle_before": {
+  "sent": 4,
+  "received": 3,
+  "loss_pct": 25.0,
+  "min": 742.0,
+  "p50": 1091.0,
+  "p95": 1091.0,
+  "max": 1980.0,
+  "mean": 1271.0
+ },
+ "load": {
+  "sent": 113,
+  "received": 105,
+  "loss_pct": 7.1,
+  "min": 16.0,
+  "p50": 107.0,
+  "p95": 1525.0,
+  "max": 2140.0,
+  "mean": 401.9
+ },
+ "idle_after": {
+  "sent": 4,
+  "received": 3,
+  "loss_pct": 25.0,
+  "min": 829.0,
+  "p50": 908.0,
+  "p95": 908.0,
+  "max": 1081.0,
+  "mean": 939.3
+ }
+}

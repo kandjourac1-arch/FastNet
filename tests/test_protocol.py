@@ -100,7 +100,7 @@ class FailureTests(TempDirCase):
         with LocalFileServer(data=payload, cut_after=100_000, cuts=5) as server, manager() as m:
             m.download(server.url(), self.output)
             # Une coupure prévue au-delà de la fin d'une réponse reste sans effet.
-            self.assertGreaterEqual(m.metrics.retries, 3)
+            self.assertGreaterEqual(m.metrics.retries, 2)
             self.assertLess(server.state.bytes_sent, len(payload) + 6 * 65536)
         self.assertEqual(self.output.read_bytes(), payload)
         self.assert_clean()

@@ -1,0 +1,82 @@
+ 
+Nom de l’interface : Wi-Fi 2 
+Actuellement 4 réseaux sont visibles. 
+
+SSID 1 : SAGALANYA WIFI
+     HESSID                   : 54:23:e3:50:e5:72
+    Type de réseau             : Infrastructure
+    Authentification           : Ouvrir
+    Chiffrement               : Aucun 
+    BSSID 1                 : 54:23:e3:50:e5:72
+         Signal             : 80%  
+         Type de radio         : 802.11ax
+         Bande               : 2,4 GHz
+         Canal            : 11 
+         Charge BSS :
+             Stations connectées :         1
+             Utilisation du canal :        84 (32 %)
+             Capacité moyenne disponible :  31250 (1000000 us/s)
+         QoS MSCS pris en charge : 0
+         Mappage QoS pris en charge :  0
+         Taux de base (Mbits/s) : 1 2 5.5 11
+         Autres taux (Mbits/s)  : 6 9 12 18 24 36 48 54
+    BSSID 2                 : 56:23:e3:80:e5:72
+         Signal             : 50%  
+         Type de radio         : 802.11ax
+         Bande               : 5 GHz
+         Canal            : 100 
+         Charge BSS :
+             Stations connectées :         4
+             Utilisation du canal :        84 (32 %)
+             Capacité moyenne disponible :  31250 (1000000 us/s)
+         QoS MSCS pris en charge : 0
+         Mappage QoS pris en charge :  0
+         Taux de base (Mbits/s) : 6 12 24
+         Autres taux (Mbits/s)  : 9 18 36 48 54
+
+SSID 2 : Flybox-99C12C
+    Type de réseau          : Infrastructure
+    Authentification        : WPA2 - Personnel
+    Chiffrement             : CCMP 
+    BSSID 1                 : d8:42:f7:99:c1:2c
+         Signal             : 57%  
+         Type de radio         : 802.11n
+         Bande               : 2,4 GHz
+         Canal            : 6 
+         QoS MSCS pris en charge : 0
+         Mappage QoS pris en charge :  0
+         Taux de base (Mbits/s) : 1 2 5.5 11
+         Autres taux (Mbits/s)  : 6 9 12 18 24 36 48 54
+
+SSID 3 : 
+    Type de réseau          : Infrastructure
+    Authentification        : WPA2 - Personnel
+    Chiffrement             : CCMP 
+    BSSID 1                 : 56:23:e3:d0:e5:72
+         Signal             : 50%  
+         Type de radio         : 802.11ax
+         Bande               : 5 GHz
+         Canal            : 100 
+         Charge BSS :
+             Stations connectées :         0
+             Utilisation du canal :        73 (28 %)
+             Capacité moyenne disponible :  31250 (1000000 us/s)
+         QoS MSCS pris en charge : 0
+         Mappage QoS pris en charge :  0
+         Taux de base (Mbits/s) : 6 12 24
+         Autres taux (Mbits/s)  : 9 18 36 48 54
+
+SSID 4 : CONDE
+    Type de réseau          : Infrastructure
+    Authentification        : WPA2 - Personnel
+    Chiffrement             : CCMP 
+    BSSID 1                 : fc:3f:fc:c0:73:4d
+         Signal             : 99%  
+         Type de radio         : 802.11n
+         Bande               : 2,4 GHz
+         Canal            : 6 
+         QoS MSCS pris en charge : 0
+         Mappage QoS pris en charge :  0
+         Taux de base (Mbits/s) : 1 2 5.5 11
+         Autres taux (Mbits/s)  : 6 9 12 18 24 36 48 54
+

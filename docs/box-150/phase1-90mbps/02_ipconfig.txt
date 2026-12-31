@@ -1,0 +1,24 @@
+﻿
+
+InterfaceAlias       : Ethernet
+InterfaceIndex       : 30
+InterfaceDescription : Intel(R) Ethernet Connection (4) I219-LM
+NetProfile.Name      : Réseau 3
+IPv4Address          : 192.168.1.142
+IPv6DefaultGateway   : 
+IPv4DefaultGateway   : 192.168.1.1
+DNSServer            : 8.8.8.8
+                       8.8.4.4
+
+InterfaceAlias       : Wi-Fi 2
+InterfaceIndex       : 13
+InterfaceDescription : Intel(R) Dual Band Wireless-AC 8265 #2
+NetAdapter.Status    : Disconnected
+
+InterfaceAlias       : Connexion réseau Bluetooth
+InterfaceIndex       : 4
+InterfaceDescription : Bluetooth Device (Personal Area Network)
+NetAdapter.Status    : Disconnected
+
+
+
