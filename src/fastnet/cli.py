@@ -53,6 +53,19 @@ Commandes :
   fastnet monitor   [--interval S] [--once]
       Surveillance continue (équivalent : python daemon.py).
 
+  fastnet info      [--json]
+      Système, mémoire, dossier d'état, limites du moteur, proxys, version.
+
+  fastnet fileinfo  FICHIER [--algo ALGO]... [--json]
+      Taille, type réel (contenu, pas seulement nom), entropie, empreintes.
+      ALGO : md5, sha1, sha256 (défaut), sha384, sha512, blake2b, sha3_256.
+
+  fastnet urlinfo   URL [--json]
+      Décompose une adresse, masque les secrets, signale les risques. Hors ligne.
+
+  fastnet features  [--filter TEXTE] [--json]
+      Catalogue des fonctionnalités de la boîte à outils.
+
 Options générales : --version, --state-dir DOSSIER, help
 
 Codes de sortie : 0 succès, 1 échec, 2 usage, 3 intégrité, 4 disque,
@@ -97,7 +110,7 @@ def _positive(text: str) -> int:
 def build_parser(command: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=f"fastnet {command}")
     add = parser.add_argument
-    if command in ("diagnose", "ethernet", "tune", "restore"):
+    if command in ("diagnose", "ethernet", "tune", "restore", "info", "fileinfo", "urlinfo", "features"):
         add("--json", action="store_true", help="sortie JSON")
     if command == "ethernet":
         add("--watch", type=_positive, metavar="S", help="suit le lien pendant S secondes")
@@ -123,6 +136,15 @@ def build_parser(command: str) -> argparse.ArgumentParser:
         add("--yes", action="store_true", help="ne demande pas confirmation")
     elif command == "restore":
         add("--yes", action="store_true", help="ne demande pas confirmation")
+    elif command == "fileinfo":
+        from fastnet.toolbox.hashing import supported_algorithms
+
+        add("fichier")
+        add("--algo", action="append", choices=supported_algorithms(), metavar="ALGO")
+    elif command == "urlinfo":
+        add("url")
+    elif command == "features":
+        add("--filter", metavar="TEXTE", help="ne garde que les fonctions contenant ce texte")
     return parser
 
 
@@ -361,12 +383,125 @@ def cmd_restore(args: argparse.Namespace) -> int:
     return EXIT_OK if all(r["ok"] for r in results) else EXIT_FAILURE
 
 
+def cmd_info(args: argparse.Namespace) -> int:
+    from fastnet import sysinfo
+    from fastnet.toolbox import sizes
+
+    data = sysinfo.collect()
+    if args.json:
+        _dump(data)
+        return EXIT_OK
+    system, state, memory = data["system"], data["state"], data["memory"]
+    python = data["python"]
+    print(f"FastNet {data['fastnet']} sur Python {python['version']} ({python['implementation']})")
+    print(f"Système     : {system['os']} {system['release']} ({system['machine']}), {system['cpus']} processeurs")
+    print(
+        f"Mémoire     : {sizes.format_bytes(memory['available'])} libres sur {sizes.format_bytes(memory['total'])}"
+        f" ({memory['used_percent']} % utilisé)"
+    )
+    print(f"Dossier     : {state['dir']} ({sizes.format_bytes(state['free'])} libres)")
+    print(f"Journal     : {state['log_file']} ({sizes.format_bytes(state['log_size'])})")
+    print(f"Réglages    : sauvegarde {'présente' if state['tune_backup'] else 'absente'}")
+    print("\nLimites du moteur")
+    for key, value in data["limits"].items():
+        print(f"  {key:<18}: {value}")
+    print("\nModes")
+    for mode, values in data["modes"].items():
+        details = ", ".join(f"{key}={value}" for key, value in values.items())
+        print(f"  {mode:<12}: {details}")
+    environment = data["environment"]
+    proxies = ", ".join(f"{key}={value}" for key, value in environment["proxy"].items()) or "aucun"
+    print(f"\nProxys      : {proxies}")
+    print(f"Agent       : {environment['user_agent']}")
+    print(f"Fonctions   : {data['features']} (détail : fastnet features)")
+    return EXIT_OK
+
+
+def cmd_fileinfo(args: argparse.Namespace) -> int:
+    from fastnet import sysinfo
+    from fastnet.toolbox import sizes
+    from fastnet.toolbox.text import status_label
+
+    try:
+        report = sysinfo.file_report(args.fichier, tuple(args.algo or ["sha256"]))
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return EXIT_FAILURE
+    if args.json:
+        _dump(report)
+        return EXIT_OK
+    print(f"Nom          : {report['name']}")
+    print(f"Taille       : {report['size_human']} ({sizes.group_digits(report['size'])} octets)")
+    print(f"Type MIME    : {report['mime']} ({report['category']})")
+    print(f"Type détecté : {report['detected']}")
+    print(f"Entropie     : {report['entropy_head']} bits/octet sur le début du fichier")
+    if report["extension_mismatch"]:
+        print(f"{status_label('warn')} L'extension ne correspond pas au contenu réel.")
+    if report["warning"]:
+        print(f"{status_label('error')} {report['warning']}")
+    print(f"Espace libre : {sizes.format_bytes(report['free_space_here'])} sur ce volume")
+    print("Empreintes   :")
+    for name, digest in report["hashes"].items():
+        print(f"  {name:<9}: {digest}")
+    return EXIT_OK
+
+
+def cmd_urlinfo(args: argparse.Namespace) -> int:
+    from fastnet import sysinfo
+    from fastnet.toolbox.text import status_label
+
+    try:
+        report = sysinfo.url_report(args.url)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return EXIT_USAGE
+    if args.json:
+        _dump(report)
+        return EXIT_OK
+    rows = (
+        ("Adresse", report["url"]),
+        ("Normalisée", report["normalized"]),
+        ("Schéma", report["scheme"]),
+        ("Hôte", report["host"]),
+        ("Type d'hôte", report["host_kind"]),
+        ("Port", report["port"]),
+        ("Chemin", report["path"]),
+        ("Paramètres", ", ".join(report["query_keys"]) or "aucun"),
+        ("Nom suggéré", report["suggested_filename"]),
+    )
+    for label, value in rows:
+        print(f"{label:<13}: {value}")
+    if report["warnings"]:
+        for warning in report["warnings"]:
+            print(f"{status_label('warn')} {warning}")
+    else:
+        print(f"{status_label('ok')} Aucun avertissement.")
+    return EXIT_OK
+
+
+def cmd_features(args: argparse.Namespace) -> int:
+    from fastnet.toolbox import registry, text
+
+    needle = (args.filter or "").lower()
+    items = [item for item in registry.catalogue() if needle in f"{item.name} {item.summary}".lower()]
+    if args.json:
+        _dump([{"name": item.name, "summary": item.summary} for item in items])
+        return EXIT_OK
+    print(text.table(["Fonction", "Description"], [(item.name, item.summary) for item in items]))
+    print(f"\n{text.pluralize_fr(len(items), 'fonctionnalité', 'fonctionnalités')} dans la boîte à outils.")
+    return EXIT_OK
+
+
 COMMANDS: dict[str, Callable[[argparse.Namespace], int]] = {
     "ethernet": cmd_ethernet,
     "diagnose": cmd_diagnose,
     "download": cmd_download,
     "tune": cmd_tune,
     "restore": cmd_restore,
+    "info": cmd_info,
+    "fileinfo": cmd_fileinfo,
+    "urlinfo": cmd_urlinfo,
+    "features": cmd_features,
 }
 
 

@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- `fastnet info`: system, memory, state folder, engine limits, modes, proxies (credentials masked). `--json` for scripts.
+- `fastnet fileinfo FICHIER`: size, real type read from the content, extension mismatch, HTML-instead-of-file warning, entropy, hashes (`--algo`, repeatable).
+- `fastnet urlinfo URL`: decomposes an address offline, redacts credentials and sensitive query values, warns about plain HTTP, local hosts and invalid names.
+- `fastnet features [--filter TEXTE]`: catalogue of the 213 functions of the new `fastnet.toolbox` package (sizes, hashing, file names, URLs, timing, file types, disk space, statistics, text, redaction, network addresses), each registered with a description. The last 100 cover DNS and subnet addresses, Ethernet goodput and bandwidth-delay maths, bufferbloat grades, French dates and wording, and numeric helpers.
+
+- NetBoost live dashboard: download and upload gauges compared with your plan, live curve, connection diagram (PC, network card, box, Internet), latency and loss gauges. Plan and targets are kept in the browser.
+- NetBoost advanced settings: TCP autotuning, congestion provider, ECN, RSS, and the network card's receive and transmit buffers, interrupt moderation, flow control and large send offload. Each change is read back; original values go to `backup.json` and are restored by « Tout restaurer ».
+- NetBoost « Optimiser et mesurer »: measures download and latency under load, applies a profile, measures again. The change is kept only if download gains 3 % or more, or loaded latency drops by 20 % or more without losing download. Otherwise it is reverted.
+- NetBoost PC priority: Windows QoS rules that mark real-time applications (DSCP 46) and cap upload for background applications. Only rules named `NetBoost-*` are created or removed.
+- NetBoost statistics for live traffic and optimisation runs, a connections donut and a loaded-latency chart.
+- NetBoost « Performances du PC »: processor, memory, disks, graphics card and network, read every 1 to 2 seconds from the same Windows counters as Task Manager. Each element has a curve of its recent history, average and maximum, and its own details: base and current speed, cache, virtualisation, per-core load, memory committed and pools, memory modules, disk type and response time, GPU engines and processes using the GPU, driver. The most active processes are listed by CPU and by memory. Disk temperature and wear need administrator rights (`NetBoost.bat` without `--no-admin`). Nothing leaves the PC.
+- NetBoost « Serveur DNS » accepts any IPv4 address (primary, optional secondary). « Tester cette adresse » measures it without changing any setting; « Appliquer ce DNS » sets it, and the server refuses malformed, `0.0.0.0`, broadcast or multicast addresses. The last address used is remembered in the browser, and « Tout restaurer » brings back the original DNS.
+
 ### Fixed
 
 - `auto` no longer changes the number of connections before it has received 512 KiB. On a very slow line it mistook noise for a gain, and opened connections that only cost data.

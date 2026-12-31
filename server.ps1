@@ -228,14 +228,14 @@ function Initialize-Backup {
 
 # ---------- Mesures ----------
 
-function Test-Host([string]$nom, [string]$ip) {
+function Test-Host([string]$nom, [string]$ip, [int]$echos = 20, [int]$chauffe = 2) {
     $p = New-Object System.Net.NetworkInformation.Ping
     $temps = New-Object System.Collections.ArrayList
     $perdus = 0
     $envoyes = 0
     # Echauffement : 2 echos non comptes (resolution ARP, reveil radio).
-    for ($i = 0; $i -lt 2; $i++) { try { $null = $p.Send($ip, 1000) } catch { } }
-    for ($i = 0; $i -lt 20; $i++) {
+    for ($i = 0; $i -lt $chauffe; $i++) { try { $null = $p.Send($ip, 1000) } catch { } }
+    for ($i = 0; $i -lt $echos; $i++) {
         # Cible muette : inutile d'attendre 20 delais.
         if ($envoyes -ge 4 -and $temps.Count -eq 0) { break }
         $envoyes++
@@ -358,6 +358,12 @@ function Get-DnsTestData {
     return ,$res.ToArray()
 }
 
+# Mesure une adresse DNS saisie sans modifier aucun reglage.
+function Test-CustomDns([string]$texte) {
+    $ip = Get-ValidDnsAddress $texte
+    return Test-DnsServer 'perso' ('Personnalise (' + $ip + ')') $ip
+}
+
 function Get-AppsData {
     $conns = @(Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue)
     $groupes = @($conns | Group-Object -Property OwningProcess | Sort-Object -Property Count -Descending | Select-Object -First 10)
@@ -378,7 +384,22 @@ function Get-AppsData {
 
 # ---------- Actions d'ecriture ----------
 
-function Set-DnsChoice([string]$choix) {
+# Adresse IPv4 choisie par l'utilisateur. Refus strict : ni forme abregee (1.1),
+# ni zeros de tete (010.1.1.1), ni 0.0.0.0, diffusion ou multidiffusion.
+function Get-ValidDnsAddress([string]$texte) {
+    $t = $texte.Trim()
+    $oct = '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+    if ($t -notmatch ('^' + $oct + '(\.' + $oct + '){3}$')) {
+        throw 'Adresse DNS invalide. Indiquez une adresse IPv4 comme 9.9.9.9.'
+    }
+    $premier = [int]$t.Split('.')[0]
+    if ($t -eq '0.0.0.0' -or $t -eq '255.255.255.255' -or ($premier -ge 224 -and $premier -le 239)) {
+        throw 'Adresse DNS invalide : ni 0.0.0.0, ni diffusion, ni multidiffusion.'
+    }
+    return $t
+}
+
+function Set-DnsChoice([string]$choix, [string]$principal = '', [string]$secondaire = '') {
     Initialize-Backup | Out-Null
     $info = Get-ActiveInfo
     switch ($choix) {
@@ -386,6 +407,14 @@ function Set-DnsChoice([string]$choix) {
         'google'     { Set-DnsClientServerAddress -InterfaceIndex $info.Index -ServerAddresses @('8.8.8.8', '8.8.4.4') }
         'quad9'      { Set-DnsClientServerAddress -InterfaceIndex $info.Index -ServerAddresses @('9.9.9.9', '149.112.112.112') }
         'auto'       { Set-DnsClientServerAddress -InterfaceIndex $info.Index -ResetServerAddresses }
+        'perso'      {
+            $liste = @(Get-ValidDnsAddress $principal)
+            if ($secondaire.Trim() -ne '') {
+                $deux = Get-ValidDnsAddress $secondaire
+                if ($deux -ne $liste[0]) { $liste += $deux }
+            }
+            Set-DnsClientServerAddress -InterfaceIndex $info.Index -ServerAddresses $liste
+        }
         default      { throw 'Choix DNS inconnu.' }
     }
     Clear-DnsClientCache
@@ -524,11 +553,230 @@ function Invoke-Restore {
     }
 
     Clear-DnsClientCache
+    # 6. Reglages avances (TCP, carte) : valeur relue apres ecriture
+    if ($null -ne $b.PSObject.Properties['Params']) {
+        foreach ($prop in @($b.Params.PSObject.Properties)) {
+            $attendu = [string]$prop.Value
+            $reel = $null
+            try {
+                Set-ParamRaw ([string]$prop.Name) $attendu
+                $reel = Get-ParamValue ([string]$prop.Name)
+            }
+            catch { $reel = $_.Exception.Message }
+            $items += [pscustomobject]@{ name = ('Reglage ' + $prop.Name); expected = $attendu; actual = $reel; ok = ([string]$reel -eq $attendu) }
+        }
+    }
+
+    # 7. Regles de priorite NetBoost supprimees
+    $restantes = 0
+    try { $null = Clear-QosRules; $restantes = @(Get-QosRules).Count } catch { $restantes = -1 }
+    $libelleQos = 'regles restantes : ' + $restantes
+    if ($restantes -eq 0) { $libelleQos = 'aucune regle NetBoost' }
+    $items += [pscustomobject]@{ name = 'Priorite PC'; expected = 'aucune regle NetBoost'; actual = $libelleQos; ok = ($restantes -eq 0) }
+
     $tousOk = @($items | Where-Object { $_.ok -eq $false }).Count -eq 0
     return [ordered]@{ items = $items; allOk = $tousOk }
 }
 
+# ---------- Compteurs, reglages avances et priorite PC ----------
+
+$TcpAutoValues       = @('Disabled', 'HighlyRestricted', 'Restricted', 'Normal', 'Experimental')
+$TcpCongestionValues = @('NewReno', 'CUBIC', 'CTCP')
+$TcpEcnValues        = @('Enabled', 'Disabled')
+$RssValues           = @('Enabled', 'Disabled')
+$NicParams           = @('ReceiveBuffers', 'TransmitBuffers', 'InterruptModeration', 'FlowControl', 'LsoV2IPv4')
+$QosPrefix           = 'NetBoost-'
+
+function Get-CountersData {
+    # Compteurs d'octets de la carte qui sert a Internet. Le client calcule le debit.
+    $info = Get-ActiveInfo
+    $st = Get-NetAdapterStatistics -Name $info.Name -ErrorAction Stop
+    $ms = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+    return [ordered]@{
+        name  = $info.Name
+        type  = $info.Type
+        speed = $info.Speed
+        rx    = [int64]$st.ReceivedBytes
+        tx    = [int64]$st.SentBytes
+        t     = [int64]$ms
+    }
+}
+
+function Get-OptionList([string[]]$valeurs, [string]$actuelle) {
+    $liste = @($valeurs)
+    if ($actuelle -ne '' -and ($liste -notcontains $actuelle)) { $liste = @($actuelle) + $liste }
+    return @($liste | ForEach-Object { [ordered]@{ v = [string]$_; t = [string]$_ } })
+}
+
+function Get-ParamsData {
+    # Reglages avances lisibles : TCP, repartition RSS, proprietes de la carte active.
+    $tcp = Get-NetTCPSetting -SettingName Internet -ErrorAction Stop
+    $auto = [string]$tcp.AutoTuningLevelLocal
+    $cong = [string]$tcp.CongestionProvider
+    $ecn = [string]$tcp.EcnCapability
+    $liste = New-Object System.Collections.ArrayList
+    [void]$liste.Add([ordered]@{ key = 'tcp.autotuning'; value = $auto; options = @(Get-OptionList $TcpAutoValues $auto) })
+    [void]$liste.Add([ordered]@{ key = 'tcp.congestion'; value = $cong; options = @(Get-OptionList $TcpCongestionValues $cong) })
+    [void]$liste.Add([ordered]@{ key = 'tcp.ecn'; value = $ecn; options = @(Get-OptionList $TcpEcnValues $ecn) })
+    $off = Get-NetOffloadGlobalSetting -ErrorAction SilentlyContinue
+    if ($null -ne $off) {
+        $rss = [string]$off.ReceiveSideScaling
+        [void]$liste.Add([ordered]@{ key = 'offload.rss'; value = $rss; options = @(Get-OptionList $RssValues $rss) })
+    }
+    $info = Get-ActiveInfo
+    $props = @(Get-NetAdapterAdvancedProperty -Name $info.Name -ErrorAction SilentlyContinue)
+    foreach ($nom in $NicParams) {
+        $p = $props | Where-Object { [string]$_.RegistryKeyword -eq ('*' + $nom) } | Select-Object -First 1
+        if ($null -eq $p) { continue }
+        # Un pipeline sur une valeur nulle produit un element vide : on teste d'abord.
+        $vals = @()
+        $disp = @()
+        if ($null -ne $p.ValidRegistryValues) { $vals = @($p.ValidRegistryValues | ForEach-Object { [string]$_ }) }
+        if ($null -ne $p.ValidDisplayValues) { $disp = @($p.ValidDisplayValues | ForEach-Object { [string]$_ }) }
+        $opts = New-Object System.Collections.ArrayList
+        for ($i = 0; $i -lt $vals.Count; $i++) {
+            $texte = $vals[$i]
+            if ($disp.Count -eq $vals.Count) { $texte = $disp[$i] }
+            [void]$opts.Add([ordered]@{ v = $vals[$i]; t = $texte })
+        }
+        if ($vals.Count -eq 0 -and $null -ne $p.NumericParameterMinValue -and $null -ne $p.NumericParameterMaxValue) {
+            # Valeur numerique (tampons) : valeurs usuelles dans la plage du pilote, plus la valeur actuelle.
+            $min = [int64]$p.NumericParameterMinValue
+            $max = [int64]$p.NumericParameterMaxValue
+            $cur = [int64]0
+            $null = [int64]::TryParse([string](@($p.RegistryValue)[0]), [ref]$cur)
+            $cands = @($min, $max, $cur, 64, 128, 256, 512, 1024, 2048) | Where-Object { $_ -ge $min -and $_ -le $max } | Sort-Object -Unique
+            foreach ($c in @($cands)) { [void]$opts.Add([ordered]@{ v = [string]$c; t = [string]$c }) }
+        }
+        [void]$liste.Add([ordered]@{ key = ('nic.' + $nom); value = [string](@($p.RegistryValue)[0]); options = $opts.ToArray() })
+    }
+    return [ordered]@{ adapter = $info.Name; params = $liste.ToArray() }
+}
+
+function Get-ParamValue([string]$cle) {
+    $trouves = @((Get-ParamsData).params | Where-Object { [string]$_.key -eq $cle })
+    if ($trouves.Count -eq 0) { return $null }
+    return [string]$trouves[0].value
+}
+
+function Set-ParamRaw([string]$cle, [string]$valeur) {
+    # Ecriture sans sauvegarde : utilisee par Set-ParamAction et par la restauration.
+    switch ($cle) {
+        'tcp.autotuning' {
+            if ($TcpAutoValues -notcontains $valeur) { throw 'Valeur refusee.' }
+            Set-NetTCPSetting -SettingName Internet -AutoTuningLevelLocal $valeur -ErrorAction Stop | Out-Null
+        }
+        'tcp.congestion' {
+            if ($TcpCongestionValues -notcontains $valeur) { throw 'Valeur refusee.' }
+            Set-NetTCPSetting -SettingName Internet -CongestionProvider $valeur -ErrorAction Stop | Out-Null
+        }
+        'tcp.ecn' {
+            if ($TcpEcnValues -notcontains $valeur) { throw 'Valeur refusee.' }
+            Set-NetTCPSetting -SettingName Internet -EcnCapability $valeur -ErrorAction Stop | Out-Null
+        }
+        'offload.rss' {
+            if ($RssValues -notcontains $valeur) { throw 'Valeur refusee.' }
+            Set-NetOffloadGlobalSetting -ReceiveSideScaling $valeur -ErrorAction Stop | Out-Null
+        }
+        default {
+            if ($cle -notlike 'nic.*') { throw 'Reglage inconnu.' }
+            $nom = $cle.Substring(4)
+            if ($NicParams -notcontains $nom) { throw 'Reglage inconnu.' }
+            $info = Get-ActiveInfo
+            $mot = '*' + $nom
+            $p = Get-NetAdapterAdvancedProperty -Name $info.Name -RegistryKeyword $mot -ErrorAction Stop
+            $ok = $false
+            $n = [int64]0
+            if ($null -ne $p.NumericParameterMinValue -and $null -ne $p.NumericParameterMaxValue) {
+                if ([int64]::TryParse($valeur, [ref]$n)) { $ok = ($n -ge [int64]$p.NumericParameterMinValue -and $n -le [int64]$p.NumericParameterMaxValue) }
+            }
+            elseif ($null -ne $p.ValidRegistryValues) {
+                $ok = (@($p.ValidRegistryValues | ForEach-Object { [string]$_ }) -contains $valeur)
+            }
+            if (-not $ok) { throw 'Valeur non proposee par la carte.' }
+            Set-NetAdapterAdvancedProperty -Name $info.Name -RegistryKeyword $mot -RegistryValue $valeur -ErrorAction Stop | Out-Null
+        }
+    }
+}
+
+function Set-ParamAction([string]$cle, [string]$valeur) {
+    $avant = Get-ParamValue $cle
+    if ($null -eq $avant) { throw 'Reglage absent sur cette machine.' }
+    $b = Initialize-Backup
+    if ($null -eq $b.PSObject.Properties['Params']) {
+        Add-Member -InputObject $b -NotePropertyName Params -NotePropertyValue ([pscustomobject]@{})
+    }
+    if ($null -eq $b.Params.PSObject.Properties[$cle]) {
+        # Valeur d'origine gardee une seule fois, pour Tout restaurer.
+        Add-Member -InputObject $b.Params -NotePropertyName $cle -NotePropertyValue $avant
+        [IO.File]::WriteAllText($BackupPath, ($b | ConvertTo-Json -Depth 5), $Utf8)
+    }
+    Set-ParamRaw $cle $valeur
+    $relu = Get-ParamValue $cle
+    return [ordered]@{ key = $cle; value = $relu; ok = ([string]$relu -eq $valeur) }
+}
+
+function Get-QosRules {
+    return @(Get-NetQosPolicy -ErrorAction SilentlyContinue | Where-Object { [string]$_.Name -like ($QosPrefix + '*') })
+}
+
+function Get-QosData {
+    $liste = @(Get-QosRules | ForEach-Object {
+        $bits = [double]$_.ThrottleRateActionBitsPerSecond
+        $mbps = $null
+        if ($bits -gt 0) { $mbps = [math]::Round($bits / 1000000, 2) }
+        [ordered]@{ name = [string]$_.Name; app = [string]$_.AppPathNameMatchCondition; dscp = [int]$_.DSCPAction; limitMbps = $mbps }
+    })
+    return [ordered]@{ rules = $liste }
+}
+
+function Clear-QosRules {
+    # Supprime uniquement les regles creees par NetBoost (prefixe NetBoost-).
+    $regles = @(Get-QosRules)
+    foreach ($r in $regles) { Remove-NetQosPolicy -Name ([string]$r.Name) -Confirm:$false -ErrorAction Stop | Out-Null }
+    return $regles.Count
+}
+
+function Test-AppName([string]$nom) {
+    return ($nom -match '^[A-Za-z0-9_.-]{1,64}\.exe$')
+}
+
+function Set-QosRules($prioritaires, $limitees, [double]$limiteMbps) {
+    # Prioritaires : marquage DSCP 46 (EF). Limitees : plafond montant par application.
+    $prio = @($prioritaires | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne '' } | Select-Object -Unique)
+    $lim = @($limitees | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne '' } | Select-Object -Unique)
+    foreach ($app in @($prio + $lim)) {
+        if (-not (Test-AppName $app)) { throw ('Nom refuse : ' + $app + ' (attendu : programme.exe).') }
+    }
+    if (($prio.Count + $lim.Count) -gt 20) { throw 'Trop de regles : 20 maximum.' }
+    if ($lim.Count -gt 0 -and ($limiteMbps -lt 0.5 -or $limiteMbps -gt 10000)) { throw 'Limite refusee : entre 0,5 et 10000 Mbit/s.' }
+    $null = Clear-QosRules
+    foreach ($app in $prio) {
+        New-NetQosPolicy -Name ($QosPrefix + 'Prio-' + $app) -AppPathNameMatchCondition $app -DSCPAction 46 -ErrorAction Stop | Out-Null
+    }
+    $bits = [uint64][math]::Round($limiteMbps * 1000000)
+    foreach ($app in $lim) {
+        New-NetQosPolicy -Name ($QosPrefix + 'Limite-' + $app) -AppPathNameMatchCondition $app -ThrottleRateActionBitsPerSecond $bits -ErrorAction Stop | Out-Null
+    }
+    return Get-QosData
+}
+
+function Get-PingLiteData {
+    # Mesure courte (4 echos) : sert a mesurer la latence pendant un telechargement.
+    $info = Get-ActiveInfo
+    $box = $null
+    if ($info.Gateway) { $box = Test-Host 'Box' $info.Gateway 4 1 }
+    $net = Test-Host 'Internet 1.1.1.1' '1.1.1.1' 4 1
+    return [ordered]@{ box = $box; internet = $net }
+}
+
 # ---------- Routage API ----------
+
+function Get-SystemData {
+    # Dernier releve fait en arriere-plan (une mesure par seconde) : aucune attente ici.
+    if ($null -eq $PerfSync.Data) { return [ordered]@{ ready = $false; error = [string]$PerfSync.Error } }
+    return $PerfSync.Data
+}
 
 function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
     $payload = $null
@@ -543,6 +791,16 @@ function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
         catch { Send-Json $ctx $false $null 400 'JSON invalide.'; return }
     }
     $route = $methode + ' ' + $chemin
+    if ($route -eq 'GET /api/system' -and $null -ne $PerfSync.Json) {
+        # Releve deja serialise par sysstats.ps1 : envoi direct, sans ConvertTo-Json ici.
+        $corpsSysteme = '{"ok":true,"data":' + [string]$PerfSync.Json + '}'
+        $octets = [Text.Encoding]::UTF8.GetBytes($corpsSysteme)
+        $ctx.Response.StatusCode = 200
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $ctx.Response.ContentLength64 = $octets.Length
+        $ctx.Response.OutputStream.Write($octets, 0, $octets.Length)
+        return
+    }
     try {
         switch ($route) {
             'GET /api/status'     { $data = Get-StatusData }
@@ -551,7 +809,16 @@ function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
             'GET /api/ping'       { $data = Get-PingData }
             'GET /api/dnstest'    { $data = Get-DnsTestData }
             'GET /api/apps'       { $data = Get-AppsData }
-            'POST /api/dns'       { $data = Set-DnsChoice ([string]$payload.value) }
+            'GET /api/counters'  { $data = Get-CountersData }
+            'GET /api/system'    { $data = Get-SystemData }
+            'GET /api/pinglite'  { $data = Get-PingLiteData }
+            'GET /api/params'    { $data = Get-ParamsData }
+            'POST /api/param'    { $data = Set-ParamAction ([string]$payload.key) ([string]$payload.value) }
+            'GET /api/qos'       { $data = Get-QosData }
+            'POST /api/qos'      { $data = Set-QosRules @($payload.priority) @($payload.limit) ([double]$payload.limitMbps) }
+            'POST /api/qosclear' { $data = [ordered]@{ removed = (Clear-QosRules) } }
+            'POST /api/dns'       { $data = Set-DnsChoice ([string]$payload.value) ([string]$payload.primary) ([string]$payload.secondary) }
+            'POST /api/dnscheck'  { $data = Test-CustomDns ([string]$payload.value) }
             'POST /api/flush'     { $data = Invoke-FlushDns }
             'POST /api/tcp'       { $data = Invoke-TcpNormal }
             'POST /api/wifipower' { $data = Invoke-WifiMax }
@@ -574,6 +841,18 @@ function Invoke-Api($ctx, [string]$methode, [string]$chemin) {
 # ---------- Demarrage ----------
 
 if (-not (Test-Path -LiteralPath $HtmlPath)) { throw 'index.html introuvable a cote de server.ps1.' }
+
+# Performances du PC : espace d'execution separe qui releve une mesure par seconde.
+$PerfPath = Join-Path $PSScriptRoot 'src\fastnet\data\sysstats.ps1'
+if (-not (Test-Path -LiteralPath $PerfPath)) { throw 'sysstats.ps1 introuvable : gardez le dossier FastNet complet.' }
+$PerfSync = [hashtable]::Synchronized(@{ Stop = $false; Data = $null; Json = $null; Error = $null })
+$PerfSpace = [runspacefactory]::CreateRunspace()
+$PerfSpace.Open()
+$PerfSpace.SessionStateProxy.SetVariable('Sync', $PerfSync)
+$PerfShell = [powershell]::Create()
+$PerfShell.Runspace = $PerfSpace
+[void]$PerfShell.AddScript([IO.File]::ReadAllText($PerfPath, [Text.Encoding]::UTF8))
+[void]$PerfShell.BeginInvoke()
 
 $listener = $null
 $url = $null
@@ -646,5 +925,6 @@ while ($script:Running) {
     }
 }
 
+$PerfSync.Stop = $true
 try { $listener.Stop(); $listener.Close() } catch { }
 Write-Log 'Serveur arrete.'

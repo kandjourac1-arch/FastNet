@@ -6,62 +6,199 @@
 <title>NetBoost</title>
 <style>
 :root {
-  --bg: #0B1220; --card: #131C2E; --bord: #24304A; --txt: #E8EEF9;
-  --sec: #9FB0CC; --acc: #35D0A5; --warn: #FFB454; --err: #FF6B6B;
+  color-scheme: light;
+  --bg: #F5F5F7; --card: #FFFFFF; --well: #F5F5F7; --input: #FFFFFF;
+  --bord: rgba(29, 29, 31, .10); --txt: #1D1D1F; --sec: #6E6E73;
+  --acc: #0071E3; --warn: #9A5B00; --err: #C5221F; --ok: #248A3D; --up: #1F8A4C;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .035), 0 12px 36px rgba(0, 0, 0, .045);
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
   margin: 0; background: var(--bg); color: var(--txt);
-  font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 1.55; letter-spacing: -.012em;
 }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 32px 22px 64px; }
 .top {
   display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-  padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--bord);
+  padding: 26px 30px; margin-bottom: 14px; border: 1px solid var(--bord); border-radius: 22px;
+  background: var(--card); box-shadow: var(--shadow);
 }
-.top h1 { margin: 0; font-size: 32px; }
+.top h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); line-height: 1.12; letter-spacing: -.055em; font-weight: 720; }
 .sec { color: var(--sec); margin: 8px 0; }
 .etat { text-align: right; }
 .etat p { margin: 8px 0 0; }
-.pill { display: inline-block; padding: 8px 16px; border: 1px solid var(--bord); border-radius: 999px; }
+.pill { display: inline-block; padding: 7px 13px; border: 1px solid var(--bord); border-radius: 999px; background: var(--well); font-size: 13px; font-weight: 600; }
+.quicknav { position: sticky; top: 10px; z-index: 5; display: flex; gap: 4px; overflow-x: auto; margin: 0 0 24px; padding: 6px; border: 1px solid var(--bord); border-radius: 16px; background: color-mix(in srgb, var(--card) 88%, transparent); box-shadow: 0 4px 18px rgba(0, 0, 0, .06); backdrop-filter: blur(18px); scrollbar-width: none; }
+.quicknav::-webkit-scrollbar { display: none; }
+.quicknav a { flex: 0 0 auto; padding: 8px 14px; border-radius: 11px; color: var(--sec); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .18s ease, color .18s ease; }
+.quicknav a:hover, .quicknav a:focus-visible { background: var(--well); color: var(--txt); }
+.quicknav a:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .card {
-  background: var(--card); border: 1px solid var(--bord); border-radius: 12px;
-  padding: 24px; margin-bottom: 24px;
+  background: var(--card); border: 1px solid var(--bord); border-radius: 20px;
+  padding: 26px; margin-bottom: 18px; box-shadow: var(--shadow);
 }
-.card h2 { margin: 0 0 8px; font-size: 22px; }
-.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card h2 { margin: 0 0 8px; font-size: clamp(21px, 2.5vw, 25px); line-height: 1.2; letter-spacing: -.035em; }
+.card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; letter-spacing: -.025em; }
 .card p { margin: 8px 0; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
   .etat { text-align: left; }
 }
-.big { font-size: 40px; font-weight: 700; margin: 8px 0; }
+.big { font-size: clamp(32px, 6vw, 44px); font-weight: 700; letter-spacing: -.05em; margin: 10px 0; font-variant-numeric: tabular-nums; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
 .err { color: var(--err); }
 button {
-  font: inherit; font-weight: 600; border: 0; border-radius: 12px;
-  padding: 12px 24px; background: var(--acc); color: #06121A; cursor: pointer;
+  min-height: 42px; font: inherit; font-size: 14px; font-weight: 650; border: 1px solid transparent; border-radius: 999px;
+  padding: 9px 17px; background: var(--acc); color: #FFFFFF; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 113, 227, .16); transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
 }
-button.secondary { background: transparent; color: var(--txt); border: 1px solid var(--bord); }
-button:disabled { opacity: .5; cursor: wait; }
-select {
-  font: inherit; background: var(--bg); color: var(--txt);
-  border: 1px solid var(--bord); border-radius: 12px; padding: 12px;
+button:hover:not(:disabled) { filter: brightness(.96); transform: translateY(-1px); box-shadow: 0 5px 12px rgba(0, 113, 227, .18); }
+button:active:not(:disabled) { transform: translateY(0); }
+button.secondary { background: var(--well); color: var(--txt); border-color: transparent; box-shadow: none; }
+button.secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--well) 72%, var(--bord)); box-shadow: none; }
+button:disabled { opacity: .48; cursor: wait; transform: none; box-shadow: none; }
+select, input {
+  min-height: 42px; font: inherit; font-size: 14px; background: var(--input); color: var(--txt);
+  border: 1px solid var(--bord); border-radius: 12px; padding: 9px 12px;
 }
-button:focus-visible, select:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+input::placeholder { color: var(--sec); opacity: .8; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--acc) 42%, transparent); outline-offset: 2px; }
 .verdict {
-  border-left: 4px solid var(--acc); background: var(--bg); border-radius: 12px;
-  padding: 16px; font-size: 18px; margin-top: 16px;
+  border-left: 4px solid var(--acc); background: var(--well); border-radius: 14px;
+  padding: 17px 19px; font-size: 17px; margin-top: 16px;
 }
 .verdict.warn { border-left-color: var(--warn); }
 .verdict.error { border-left-color: var(--err); }
 .tablewrap { overflow-x: auto; margin-top: 8px; }
-table { width: 100%; border-collapse: collapse; min-width: 420px; }
-th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+table { width: 100%; border-collapse: collapse; min-width: 420px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+th { color: var(--sec); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .045em; }
 ol.journal { max-height: 320px; overflow: auto; padding-left: 24px; margin: 0; }
+ol.journal li { padding: 5px 0; }
 ol.journal li.err { color: var(--err); }
+.stats-head, .stats-controls, .stats-pages { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stats-controls { margin: 16px 0; }
+.stats-controls input, .stats-controls select { min-width: 180px; flex: 1; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.stat-tile { background: var(--well); border: 1px solid var(--bord); border-radius: 15px; padding: 15px; min-width: 0; }
+.stat-label { color: var(--sec); font-size: 12px; min-height: 38px; font-weight: 560; }
+.stat-value { font-size: 21px; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-top: 6px; }
+.stat-note { color: var(--sec); font-size: 12px; margin-top: 4px; }
+.stats-chart { display: block; width: 100%; height: 190px; background: var(--well); border: 1px solid var(--bord); border-radius: 15px; margin-top: 12px; }
+.stats-note { color: var(--sec); font-size: 13px; }
+@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .wrap { padding: 14px 12px 40px; }
+  .top { padding: 20px 18px; border-radius: 18px; }
+  .card { padding: 20px 17px; border-radius: 17px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stat-tile { padding: 12px; }
+  .stat-value { font-size: 17px; }
+  .stats-controls { align-items: stretch; }
+  .stats-controls label { align-self: center; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0B0B0D; --card: #1C1C1E; --well: #2C2C2E; --input: #242426;
+    --bord: rgba(255, 255, 255, .10); --txt: #F5F5F7; --sec: #A1A1A6;
+    --acc: #0A84FF; --warn: #FF9F0A; --err: #FF453A; --ok: #30D158; --up: #32D74B;
+    --shadow: 0 2px 8px rgba(0, 0, 0, .12), 0 12px 36px rgba(0, 0, 0, .16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+/* Tableau de bord, jauges, schema, objectifs et reglages avances */
+.gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.gauge-box { background: var(--well); border: 1px solid var(--bord); border-radius: 18px; padding: 12px 8px 10px; text-align: center; min-width: 0; }
+.gauge { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; }
+.gauge-bg { fill: none; stroke: var(--bord); stroke-width: 11; }
+.gauge-arc { fill: none; stroke: var(--acc); stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .45s ease, stroke .3s ease; }
+.gauge-arc.up { stroke: var(--up); }
+.gauge-arc.ok { stroke: var(--ok); }
+.gauge-arc.warn { stroke: var(--warn); }
+.gauge-arc.err { stroke: var(--err); }
+.gauge-val { fill: var(--txt); font-size: 21px; font-weight: 700; letter-spacing: -.03em; }
+.gauge-sub { fill: var(--sec); font-size: 10.5px; }
+.gauge-name { font-size: 13px; font-weight: 650; margin: 8px 0 0; }
+.chart-live { display: block; width: 100%; height: auto; margin-top: 14px; background: var(--well); border: 1px solid var(--bord); border-radius: 15px; }
+.lg-grid { stroke: var(--bord); stroke-width: 1; }
+.axe { fill: var(--sec); font-size: 11px; }
+.aire-down { fill: var(--acc); opacity: .12; }
+.line-down { fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.line-up { fill: none; stroke: var(--up); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.cible { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 6 5; }
+.dash-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 14px; }
+.flow-node { flex: 1 1 140px; min-width: 0; background: var(--well); border: 1px solid var(--bord); border-radius: 16px; padding: 12px 14px; }
+.flow-node strong { display: block; font-size: 12px; color: var(--sec); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.flow-val { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.03em; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.flow-sub { display: block; font-size: 12px; color: var(--sec); margin-top: 2px; overflow-wrap: anywhere; }
+.flow-node.ok { border-color: var(--ok); }
+.flow-node.warn { border-color: var(--warn); }
+.flow-node.err { border-color: var(--err); }
+.flow-arrow { flex: 0 0 auto; align-self: center; color: var(--sec); font-size: 18px; }
+.objectifs, .form-line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; margin-top: 12px; }
+.form-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.objectifs label, .form-line label { display: block; font-size: 13px; color: var(--sec); margin-bottom: 4px; }
+.objectifs input, .form-line input, .form-line select { width: 100%; }
+#dnsPerso label { display: block; font-size: 13px; color: var(--sec); margin: 12px 0 4px; }
+#dnsPerso input { width: 100%; }
+.param-list { margin-top: 10px; }
+.param-group { font-size: 12px; color: var(--sec); text-transform: uppercase; letter-spacing: .045em; font-weight: 650; margin: 20px 0 2px; }
+.param { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 230px); gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--bord); }
+.param-name { font-weight: 650; }
+.param-help { color: var(--sec); font-size: 13px; margin-top: 2px; }
+.param select { width: 100%; }
+.donut-wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 14px; }
+.donut { width: 140px; height: 140px; flex: 0 0 auto; }
+.donut-bg { fill: none; stroke: var(--well); stroke-width: 5; }
+.legend { list-style: none; padding: 0; margin: 0; }
+.legend li { margin: 5px 0; font-size: 13px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: middle; }
+@media (max-width: 900px) { .objectifs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-line { grid-template-columns: 1fr; }
+  .param { grid-template-columns: 1fr; }
+  .flow { flex-direction: column; }
+  .flow-arrow { align-self: center; transform: rotate(90deg); }
+  .flow-node { flex: 0 0 auto; }
+}
+@media (max-width: 620px) { .objectifs { grid-template-columns: 1fr; } }
+/* Performances du PC : tuiles, courbe detaillee, caracteristiques et processus */
+.perf-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+button.perf-tile { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; min-height: 0; padding: 12px 13px 10px; text-align: left; font-weight: 500; background: var(--well); color: var(--txt); border: 1px solid var(--bord); border-radius: 16px; box-shadow: none; }
+button.perf-tile:hover:not(:disabled) { transform: none; filter: none; box-shadow: none; background: color-mix(in srgb, var(--well) 80%, var(--bord)); }
+button.perf-tile[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.perf-name { color: var(--sec); font-size: 12px; font-weight: 650; }
+.perf-value { font-size: 22px; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+.perf-sub { color: var(--sec); font-size: 12px; overflow-wrap: anywhere; }
+.perf-spark { display: block; width: 100%; height: 36px; margin-top: 6px; }
+.perf-spark polyline { vector-effect: non-scaling-stroke; }
+.perf-chart { display: block; width: 100%; height: auto; margin-top: 12px; background: var(--well); border: 1px solid var(--bord); border-radius: 15px; }
+.perf-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; margin-top: 18px; }
+.perf-head h3 { margin: 0; }
+.perf-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 18px; margin-top: 14px; }
+.perf-kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bord); }
+.perf-k { color: var(--sec); font-size: 13px; }
+.perf-v { font-weight: 620; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.perf-cores { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 18px; margin-top: 14px; }
+.perf-core { display: grid; grid-template-columns: minmax(84px, 130px) minmax(0, 1fr) 52px; gap: 10px; align-items: center; font-size: 13px; }
+.perf-core .perf-v { font-size: 13px; }
+.perf-bar { height: 8px; background: var(--bord); border-radius: 999px; overflow: hidden; }
+.perf-bar i { display: block; height: 100%; background: var(--acc); border-radius: inherit; transition: width .4s ease; }
+.perf-procs { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-top: 10px; }
+.perf-procs h3 { font-size: 15px; margin: 12px 0 0; }
+@media (max-width: 900px) { .perf-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .perf-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .perf-core { grid-template-columns: minmax(70px, 100px) minmax(0, 1fr) 46px; } }
+
 .fin {
   position: fixed; inset: 0; background: var(--bg); display: flex;
   align-items: center; justify-content: center; padding: 16px;
@@ -83,7 +220,62 @@ ol.journal li.err { color: var(--err); }
     </div>
     <button id="btnQuit" class="secondary" type="button">Quitter</button>
   </header>
+  <nav class="quicknav" aria-label="Navigation rapide">
+    <a href="#hDirect">Direct</a>
+    <a href="#hEth">Ethernet</a>
+    <a href="#hDiag">Diagnostic</a>
+    <a href="#hDebit">Débit</a>
+    <a href="#hReg">Réglages</a>
+    <a href="#hAvance">Avancé</a>
+    <a href="#hOpt">Optimiser</a>
+    <a href="#hPrio">Priorité</a>
+    <a href="#hPerf">Performances</a>
+    <a href="#hStats">Statistiques</a>
+    <a href="#hJournal">Journal</a>
+  </nav>
   <p id="globalErr" class="err" role="alert"></p>
+
+  <section class="card" aria-labelledby="hDirect">
+    <div class="dash-bar">
+      <div>
+        <h2 id="hDirect">Tableau de bord en direct</h2>
+        <p class="sec">Débit réel de votre PC sur la carte qui sert à Internet, mis à jour chaque seconde. Les cercles comparent chaque valeur à vos objectifs.</p>
+      </div>
+      <div class="actions">
+        <button id="btnDirect" class="secondary" type="button">Pause</button>
+        <button id="btnPing" type="button">Mesurer la latence</button>
+      </div>
+    </div>
+    <div class="gauges">
+      <div class="gauge-box"><svg id="gDown" class="gauge" viewBox="0 0 160 160" role="img" aria-label="Débit de téléchargement par rapport au forfait"></svg><p class="gauge-name">Téléchargement</p></div>
+      <div class="gauge-box"><svg id="gUp" class="gauge" viewBox="0 0 160 160" role="img" aria-label="Débit d'envoi par rapport au forfait"></svg><p class="gauge-name">Envoi</p></div>
+      <div class="gauge-box"><svg id="gPing" class="gauge" viewBox="0 0 160 160" role="img" aria-label="Latence Internet par rapport à la cible"></svg><p class="gauge-name">Latence Internet</p></div>
+      <div class="gauge-box"><svg id="gLoss" class="gauge" viewBox="0 0 160 160" role="img" aria-label="Pertes de paquets"></svg><p class="gauge-name">Pertes de paquets</p></div>
+    </div>
+    <svg id="liveChart" class="chart-live" viewBox="0 0 640 220" role="img" aria-label="Courbe du débit en direct"></svg>
+    <p id="liveLegend" class="stats-note"></p>
+    <div id="flow" class="flow" aria-label="Schéma de la connexion">
+      <div id="fPc" class="flow-node"><strong>Votre PC</strong><span class="flow-val">—</span><span class="flow-sub">en attente</span></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div id="fCarte" class="flow-node"><strong>Carte réseau</strong><span class="flow-val">—</span><span class="flow-sub">en attente</span></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div id="fBox" class="flow-node"><strong>Box / routeur</strong><span class="flow-val">—</span><span class="flow-sub">en attente</span></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div id="fNet" class="flow-node"><strong>Internet</strong><span class="flow-val">—</span><span class="flow-sub">en attente</span></div>
+    </div>
+    <p id="directErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hObj">
+    <h2 id="hObj">Mon forfait et mes objectifs</h2>
+    <p class="sec">Ces valeurs servent de référence aux cercles, au schéma et à l'optimisation. Elles restent dans ce navigateur. Aucun réglage ne dépasse votre forfait.</p>
+    <div class="objectifs">
+      <div><label for="objDown">Forfait descendant (Mbit/s)</label><input id="objDown" type="number" min="1" step="1" inputmode="decimal"></div>
+      <div><label for="objUp">Forfait montant (Mbit/s, 0 si inconnu)</label><input id="objUp" type="number" min="0" step="1" inputmode="decimal"></div>
+      <div><label for="objPing">Latence cible (ms)</label><input id="objPing" type="number" min="1" step="1" inputmode="decimal"></div>
+      <div><label for="objLoss">Perte maximale (%)</label><input id="objLoss" type="number" min="0" step="0.1" inputmode="decimal"></div>
+    </div>
+  </section>
 
   <section class="card" aria-labelledby="hEth">
     <h2 id="hEth">Connexion Ethernet</h2>
@@ -141,7 +333,15 @@ ol.journal li.err { color: var(--err); }
           <option value="cloudflare">Cloudflare (1.1.1.1)</option>
           <option value="google">Google (8.8.8.8)</option>
           <option value="quad9">Quad9 (9.9.9.9)</option>
+          <option value="perso">Adresse de mon choix (IPv4)</option>
         </select>
+        <div id="dnsPerso" hidden>
+          <div><label for="dnsPrim">Adresse principale</label><input id="dnsPrim" type="text" inputmode="decimal" placeholder="ex. 9.9.9.10" autocomplete="off" spellcheck="false"></div>
+          <div><label for="dnsSec">Adresse secondaire (facultative)</label><input id="dnsSec" type="text" inputmode="decimal" placeholder="ex. 149.112.112.10" autocomplete="off" spellcheck="false"></div>
+          <p class="sec">Testez l'adresse avant de l'appliquer. Le test mesure seulement : il ne change aucun réglage.</p>
+          <div class="actions"><button id="btnDnsTest" type="button" class="secondary">Tester cette adresse</button></div>
+          <p id="dnsCheck" class="sec" role="status"></p>
+        </div>
         <div class="actions"><button id="btnDns" type="button">Appliquer ce DNS</button></div>
       </article>
 
@@ -197,6 +397,55 @@ ol.journal li.err { color: var(--err); }
     <p id="settingsErr" class="err" role="alert"></p>
   </section>
 
+  <section class="card" aria-labelledby="hAvance">
+    <h2 id="hAvance">Réglages avancés</h2>
+    <p class="sec">Chaque valeur est lue sur votre PC. La valeur d'origine est sauvegardée dans backup.json avant la première modification ; « Tout restaurer » la remet en place. Un changement prend effet tout de suite, sans redémarrage.</p>
+    <div class="actions"><button id="btnParams" class="secondary" type="button">Relire les valeurs</button></div>
+    <div id="paramsList" class="param-list" aria-live="polite"></div>
+    <p id="paramsErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hOpt">
+    <h2 id="hOpt">Optimiser et mesurer</h2>
+    <p class="sec">NetBoost mesure votre débit et la latence pendant un téléchargement, applique le profil choisi, mesure à nouveau, puis garde le réglage seulement s'il améliore la connexion. Sinon il revient à la valeur précédente.</p>
+    <p class="sec"><strong>Limite :</strong> aucun réglage ne dépasse votre forfait, et un goulot situé dans la box, le câble ou le Wi-Fi ne se règle pas ici.</p>
+    <div class="form-line">
+      <div><label for="optProfil">Mon objectif</label>
+        <select id="optProfil">
+          <option value="debit" selected>Débit maximal (gros téléchargements)</option>
+          <option value="latence">Latence basse (jeux, visioconférence)</option>
+          <option value="equilibre">Équilibré</option>
+        </select></div>
+      <div><label for="optTaille">Taille des fichiers de test</label>
+        <select id="optTaille">
+          <option value="25">25 Mo (environ 100 Mo consommés)</option>
+          <option value="50" selected>50 Mo (recommandé, environ 200 Mo consommés)</option>
+          <option value="100">100 Mo (plus précis, environ 400 Mo consommés)</option>
+        </select></div>
+    </div>
+    <div class="actions"><button id="btnOpt" type="button">Optimiser et mesurer</button></div>
+    <p id="optProgress" class="sec" aria-live="polite"></p>
+    <div id="optResult"></div>
+    <p id="optErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hPrio">
+    <h2 id="hPrio">Priorité de mon PC</h2>
+    <p class="sec">Windows marque les envois des applications prioritaires (DSCP 46) et plafonne la bande montante des applications de fond. Réservez la priorité aux applications temps réel (visio, voix, jeux). Le marquage n'a d'effet que si votre box ou votre routeur gère la QoS ; le plafond agit toujours sur votre PC. Droits administrateur requis.</p>
+    <div class="form-line">
+      <div><label for="qosPrio">Applications prioritaires (.exe, séparées par des virgules)</label><input id="qosPrio" type="text" value="Teams.exe,Discord.exe,zoom.exe,Skype.exe"></div>
+      <div><label for="qosLim">Applications de fond à plafonner</label><input id="qosLim" type="text" value="OneDrive.exe,Dropbox.exe"></div>
+      <div><label for="qosMbps">Plafond montant pour ces applications (Mbit/s)</label><input id="qosMbps" type="number" min="0.5" step="0.5" value="5"></div>
+    </div>
+    <div class="actions">
+      <button id="btnQos" type="button">Appliquer la priorité</button>
+      <button id="btnQosClear" class="secondary" type="button">Retirer les règles NetBoost</button>
+    </div>
+    <p class="sec">Règles actives :</p>
+    <ul id="qosList" class="legend"></ul>
+    <p id="qosErr" class="err" role="alert"></p>
+  </section>
+
   <section class="card" aria-labelledby="hAvant">
     <h2 id="hAvant">Avant / après</h2>
     <p class="sec">Première et dernière mesure de cette session. Un gain n'est affiché que si deux mesures ont été faites.</p>
@@ -213,7 +462,110 @@ ol.journal li.err { color: var(--err); }
     <p class="sec">Nombre de connexions ouvertes par application. Ce n'est pas une mesure du débit utilisé.</p>
     <div class="actions"><button id="btnApps" class="secondary" type="button">Actualiser la liste</button></div>
     <ol id="appsList"></ol>
+    <div class="donut-wrap">
+      <svg id="appsDonut" class="donut" viewBox="0 0 42 42" role="img" aria-label="Répartition des connexions par application"></svg>
+      <ul id="appsLegend" class="legend"></ul>
+    </div>
     <p id="appsErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hPerf">
+    <div class="dash-bar">
+      <div>
+        <h2 id="hPerf">Performances du PC</h2>
+        <p class="sec">Mêmes compteurs que le Gestionnaire des tâches Windows : processeur, mémoire, disques, carte graphique et réseau, relevés toutes les 1 à 2 secondes environ. Rien ne quitte ce PC.</p>
+      </div>
+      <div class="actions">
+        <button id="btnPerfPause" class="secondary" type="button">Pause</button>
+      </div>
+    </div>
+    <p id="perfStatus" class="stats-note" aria-live="polite">Préparation des mesures…</p>
+    <div class="perf-tiles" role="group" aria-label="Choisir un élément à détailler">
+      <button id="tuile-cpu" class="perf-tile" type="button" data-perf="cpu" aria-pressed="true">
+        <span class="perf-name">Processeur</span>
+        <span id="val-cpu" class="perf-value">—</span>
+        <span id="sub-cpu" class="perf-sub">en attente</span>
+        <svg id="spark-cpu" class="perf-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </button>
+      <button id="tuile-memory" class="perf-tile" type="button" data-perf="memory" aria-pressed="false">
+        <span class="perf-name">Mémoire</span>
+        <span id="val-memory" class="perf-value">—</span>
+        <span id="sub-memory" class="perf-sub">en attente</span>
+        <svg id="spark-memory" class="perf-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </button>
+      <button id="tuile-disk" class="perf-tile" type="button" data-perf="disk" aria-pressed="false">
+        <span class="perf-name">Disque</span>
+        <span id="val-disk" class="perf-value">—</span>
+        <span id="sub-disk" class="perf-sub">en attente</span>
+        <svg id="spark-disk" class="perf-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </button>
+      <button id="tuile-gpu" class="perf-tile" type="button" data-perf="gpu" aria-pressed="false">
+        <span class="perf-name">GPU</span>
+        <span id="val-gpu" class="perf-value">—</span>
+        <span id="sub-gpu" class="perf-sub">en attente</span>
+        <svg id="spark-gpu" class="perf-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </button>
+      <button id="tuile-network" class="perf-tile" type="button" data-perf="network" aria-pressed="false">
+        <span class="perf-name">Réseau</span>
+        <span id="val-network" class="perf-value">—</span>
+        <span id="sub-network" class="perf-sub">en attente</span>
+        <svg id="spark-network" class="perf-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <div class="perf-head">
+      <div>
+        <h3 id="perfTitre">Processeur</h3>
+        <p id="perfSous" class="sec"></p>
+      </div>
+      <p id="perfHeure" class="stats-note"></p>
+    </div>
+    <svg id="perfChart" class="perf-chart" viewBox="0 0 640 200" role="img" aria-label="Courbe de l'élément choisi"></svg>
+    <p id="perfLegende" class="stats-note"></p>
+    <div id="perfStats" class="stats-grid" aria-live="polite"></div>
+    <div id="perfDetails"></div>
+    <h3>Processus les plus actifs</h3>
+    <p class="stats-note">Classement actualisé toutes les 3 secondes. Le temps processeur est calculé sur cet intervalle, pour l'ensemble des processeurs logiques. La mémoire est l'ensemble de travail de chaque processus.</p>
+    <div id="perfProcs" class="perf-procs"></div>
+    <p id="perfErr" class="err" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hStats">
+    <div class="stats-head">
+      <div>
+        <h2 id="hStats">Observatoire des statistiques</h2>
+        <p class="sec">Historique local des mesures NetBoost : débit, latence, DNS, Ethernet, Wi-Fi et fiabilité.</p>
+      </div>
+      <strong id="statsSummary" class="pill">Chargement des statistiques…</strong>
+    </div>
+    <p class="stats-note">Les valeurs viennent des tests effectués. « À mesurer » signifie qu'aucune donnée correspondante n'existe encore. L'historique reste dans ce navigateur (3 000 événements maximum) ; les courbes montrent jusqu'à 40 points. Les durées de transfert sont des estimations au débit moyen mesuré.</p>
+    <div class="stats-controls">
+      <label for="statsSearch">Rechercher</label>
+      <input id="statsSearch" type="search" placeholder="Ex. ping, perte, signal…">
+      <label for="statsCategory">Catégorie</label>
+      <select id="statsCategory"><option value="all">Toutes les catégories</option></select>
+      <label for="statsChartType">Courbe</label>
+      <select id="statsChartType">
+        <option value="speed">Débit (Mbit/s)</option>
+        <option value="ping">Latence (ms)</option>
+        <option value="dns">DNS (ms)</option>
+        <option value="wifi">Signal Wi-Fi (%)</option>
+        <option value="load">Latence pendant un téléchargement (ms)</option>
+      </select>
+    </div>
+    <canvas id="statsChart" class="stats-chart" height="190" role="img" aria-label="Historique graphique des mesures"></canvas>
+    <p id="statsChartCaption" class="stats-note"></p>
+    <div class="stats-controls">
+      <button id="statsExportJson" class="secondary" type="button">Exporter JSON</button>
+      <button id="statsExportCsv" class="secondary" type="button">Exporter CSV</button>
+      <button id="statsReset" class="secondary" type="button">Effacer l'historique</button>
+      <span id="statsUpdated" class="stats-note"></span>
+    </div>
+    <div id="statsGrid" class="stats-grid" aria-live="polite"></div>
+    <div class="stats-pages">
+      <button id="statsPrev" class="secondary" type="button">Page précédente</button>
+      <span id="statsPage" class="stats-note"></span>
+      <button id="statsNext" class="secondary" type="button">Page suivante</button>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="hConseils">
@@ -246,9 +598,413 @@ ol.journal li.err { color: var(--err); }
 const TOKEN = "__TOKEN__";
 const MO = 1048576;
 const mesures = {};
+const STATS_STORAGE_KEY = "netboost-statistiques-v1";
+const STATS_PAGE_SIZE = 20;
+let statsPageIndex = 0;
+let statsLastRefresh = Date.now();
+let statsState = lireStats();
+statsState.sessions = (Number(statsState.sessions) || 0) + 1;
+statsState.sessionStarted = Date.now();
+enregistrerStats();
 let occupe = false;
 
 const $ = (id) => document.getElementById(id);
+
+function lireStats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATS_STORAGE_KEY) || "{}");
+    return { sessions: Number(saved.sessions) || 0, records: Array.isArray(saved.records) ? saved.records : [] };
+  } catch (e) {
+    return { sessions: 0, records: [] };
+  }
+}
+
+function enregistrerStats() {
+  try { localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsState)); } catch (e) { /* Stockage indisponible ou plein. */ }
+}
+
+function statsRecord(kind, data) {
+  statsState.records.push({ ts: Date.now(), kind, data: data || {} });
+  if (statsState.records.length > 3000) statsState.records.splice(0, statsState.records.length - 3000);
+  statsLastRefresh = Date.now();
+  enregistrerStats();
+  if ($("statsGrid")) rendreStats();
+}
+
+const statsMean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+function statsMedian(values) {
+  if (!values.length) return null;
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+function statsPercentile(values, p) {
+  if (!values.length) return null;
+  const sorted = values.slice().sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
+}
+function statsStd(values) {
+  const mean = statsMean(values);
+  return mean === null ? null : Math.sqrt(statsMean(values.map((v) => (v - mean) ** 2)));
+}
+function statsValues(values, key) {
+  return values.map((x) => key ? x && x[key] : x).filter((x) => typeof x === "number" && Number.isFinite(x));
+}
+function statsTrend(values) {
+  if (values.length < 2 || values[0] === 0) return null;
+  return ((values[values.length - 1] - values[0]) / Math.abs(values[0])) * 100;
+}
+
+function statsContext() {
+  const records = statsState.records;
+  const byKind = (kind) => records.filter((r) => r.kind === kind);
+  const diagnostics = byKind("diagnostic");
+  const speeds = byKind("speed");
+  const ethernetChecks = byKind("ethernet");
+  const live = byKind("live");
+  const appChecks = byKind("apps");
+  const latest = (items) => items.length ? items[items.length - 1] : null;
+  const pingRows = diagnostics.flatMap((r) => (r.data.ping && Array.isArray(r.data.ping.internet) ? r.data.ping.internet : []));
+  const dnsRows = diagnostics.flatMap((r) => (Array.isArray(r.data.dns) ? r.data.dns : []));
+  const currentDns = dnsRows.filter((r) => r.key === "actuel");
+  const latestDiag = latest(diagnostics);
+  const latestDns = latestDiag && Array.isArray(latestDiag.data.dns) ? latestDiag.data.dns : [];
+  const latestEthernetRecord = latest(ethernetChecks);
+  const adapters = latestEthernetRecord && Array.isArray(latestEthernetRecord.data.adapters) ? latestEthernetRecord.data.adapters : [];
+  const activeEthernet = adapters.find((a) => a.default_route && a.kind === "ethernet") || adapters.find((a) => a.kind === "ethernet") || null;
+  const wifiSignals = diagnostics.map((r) => r.data.status && r.data.status.signal).filter((v) => typeof v === "number");
+  const speedValues = speeds.map((r) => r.data.mbps).filter((v) => typeof v === "number");
+  const pingValues = diagnostics.map((r) => {
+    const rows = r.data.ping && Array.isArray(r.data.ping.internet) ? r.data.ping.internet : [];
+    return statsMean(statsValues(rows, "avg"));
+  }).filter((v) => v !== null);
+  const jitterValues = statsValues(pingRows, "jitter");
+  const lossValues = statsValues(pingRows, "loss");
+  const dnsValues = statsValues(currentDns, "median");
+  const liveStates = live.map((r) => !!r.data.up);
+  const liveTransitions = liveStates.slice(1).filter((v, i) => v !== liveStates[i]).length;
+  let longestDownSeconds = 0;
+  let downStarted = null;
+  for (const r of live) {
+    if (!r.data.up && downStarted === null) downStarted = r.ts;
+    if (r.data.up && downStarted !== null) {
+      longestDownSeconds = Math.max(longestDownSeconds, (r.ts - downStarted) / 1000);
+      downStarted = null;
+    }
+  }
+  if (downStarted !== null) longestDownSeconds = Math.max(longestDownSeconds, (Date.now() - downStarted) / 1000);
+  const latestApps = latest(appChecks);
+  const appRows = latestApps && Array.isArray(latestApps.data.apps) ? latestApps.data.apps : [];
+  const appTotals = appChecks.map((r) => (Array.isArray(r.data.apps) ? r.data.apps.reduce((n, a) => n + (Number(a.count) || 0), 0) : 0));
+  const requestedMB = speeds.reduce((n, r) => n + (Number(r.data.requestedMB) || 0), 0);
+  const receivedBytes = speeds.reduce((n, r) => n + (Number(r.data.bytes) || 0), 0);
+  const latestCurrentDns = latest(currentDns);
+  const allDnsFailures = dnsRows.reduce((n, r) => n + (Number(r.failures) || 0), 0);
+  const allDnsAttempts = dnsRows.length * 5;
+  const newestWifi = wifiSignals.length ? wifiSignals[wifiSignals.length - 1] : null;
+  const latestPingRows = latestDiag && latestDiag.data.ping && Array.isArray(latestDiag.data.ping.internet) ? latestDiag.data.ping.internet : [];
+  const fastestDns = latestDns.filter((d) => d.median !== null).slice().sort((a, b) => a.median - b.median)[0] || null;
+  const slowestDns = latestDns.filter((d) => d.median !== null).slice().sort((a, b) => b.median - a.median)[0] || null;
+  const fastestNames = diagnostics.map((r) => {
+    const rows = Array.isArray(r.data.dns) ? r.data.dns.filter((d) => d.key !== "actuel" && d.median !== null) : [];
+    return rows.length ? rows.slice().sort((a, b) => a.median - b.median)[0].name : null;
+  }).filter(Boolean);
+  const winners = {};
+  fastestNames.forEach((name) => { winners[name] = (winners[name] || 0) + 1; });
+  const topDns = Object.keys(winners).sort((a, b) => winners[b] - winners[a])[0] || null;
+  const allErrors = byKind("failure").length;
+  const liveIntervals = live.slice(1).map((r, i) => (r.ts - live[i].ts) / 1000).filter((x) => x >= 0);
+  const currentSpeed = latest(speeds);
+  const currentSignalTrend = statsTrend(wifiSignals);
+  const recentSpeeds = speedValues.slice(-7);
+  const recentPings = pingValues.slice(-7);
+  const allLossFree = diagnostics.filter((r) => {
+    const rows = r.data.ping && Array.isArray(r.data.ping.internet) ? r.data.ping.internet : [];
+    return rows.length > 0 && rows.every((x) => Number(x.loss) === 0);
+  }).length;
+  const currentPing = statsMean(statsValues(latestPingRows, "avg"));
+  const currentLoss = statsMean(statsValues(latestPingRows, "loss"));
+  const currentDnsMs = latestCurrentDns && typeof latestCurrentDns.median === "number" ? latestCurrentDns.median : null;
+  const qualityScore = currentPing === null || currentLoss === null ? null : Math.max(0, Math.min(100,
+    100 - Math.min(45, currentPing / 4) - Math.min(45, currentLoss * 4) - (currentDnsMs === null ? 10 : Math.min(10, currentDnsMs / 20))));
+  return { records, byKind, diagnostics, speeds, ethernetChecks, live, appChecks, pingRows, dnsRows, currentDns, latestDiag, latestDns,
+    adapters, activeEthernet, wifiSignals, speedValues, pingValues, jitterValues, lossValues, dnsValues, liveTransitions,
+    longestDownSeconds, latestApps, appRows, appTotals, requestedMB, receivedBytes, latestCurrentDns, allDnsFailures, allDnsAttempts,
+    newestWifi, latestPingRows, fastestDns, slowestDns, topDns, topDnsShare: fastestNames.length && topDns ? winners[topDns] / fastestNames.length * 100 : null,
+    allErrors, liveIntervals, currentSpeed, currentSignalTrend, recentSpeeds, recentPings, allLossFree, currentPing, currentLoss,
+    currentDnsMs, qualityScore, latest };
+}
+
+const statDefinitions = [];
+function defineStat(category, label, unit, get, digits, note) {
+  statDefinitions.push({ category, label, unit, get, digits: digits === undefined ? 1 : digits, note: note || "" });
+}
+const latestValue = (items, key) => { const item = items.length ? items[items.length - 1] : null; return item ? item[key] : null; };
+const meanField = (items, key) => statsMean(statsValues(items, key));
+
+// Dix familles de dix indicateurs : 100 statistiques concrètes au total.
+defineStat("Session", "Durée de cette session", "min", () => (Date.now() - statsState.sessionStarted) / 60000, 1);
+defineStat("Session", "Mesures conservées", "événements", (c) => c.records.length, 0);
+defineStat("Session", "Diagnostics réseau", "tests", (c) => c.diagnostics.length, 0);
+defineStat("Session", "Tests de débit", "tests", (c) => c.speeds.length, 0);
+defineStat("Session", "Vérifications Ethernet", "tests", (c) => c.ethernetChecks.length, 0);
+defineStat("Session", "Points de suivi du câble", "points", (c) => c.live.length, 0);
+defineStat("Session", "Actualisations des applications", "tests", (c) => c.appChecks.length, 0);
+defineStat("Session", "Actions de réglage", "actions", (c) => c.byKind("action").length, 0);
+defineStat("Session", "Ouvertures de l'interface", "ouvertures", () => statsState.sessions, 0);
+defineStat("Session", "Données d'historique", "Ko", (c) => JSON.stringify(c.records).length / 1024, 1);
+
+defineStat("Débit", "Dernier débit mesuré", "Mbit/s", (c) => latestValue(c.speeds.map((r) => r.data), "mbps"), 1);
+defineStat("Débit", "Débit moyen", "Mbit/s", (c) => statsMean(c.speedValues), 1);
+defineStat("Débit", "Débit médian", "Mbit/s", (c) => statsMedian(c.speedValues), 1);
+defineStat("Débit", "Meilleur débit", "Mbit/s", (c) => c.speedValues.length ? Math.max(...c.speedValues) : null, 1);
+defineStat("Débit", "Débit minimum", "Mbit/s", (c) => c.speedValues.length ? Math.min(...c.speedValues) : null, 1);
+defineStat("Débit", "Écart-type du débit", "Mbit/s", (c) => statsStd(c.speedValues), 2);
+defineStat("Débit", "Variabilité relative", "%", (c) => { const m = statsMean(c.speedValues); return m ? statsStd(c.speedValues) / m * 100 : null; }, 1);
+defineStat("Débit", "Amplitude min-max", "Mbit/s", (c) => c.speedValues.length ? Math.max(...c.speedValues) - Math.min(...c.speedValues) : null, 1);
+defineStat("Débit", "Évolution première → dernière", "%", (c) => statsTrend(c.speedValues), 1);
+defineStat("Débit", "Débit moyen en octets", "Mo/s", (c) => { const m = statsMean(c.speedValues); return m === null ? null : m / 8; }, 2);
+
+defineStat("Latence", "Latence Internet actuelle", "ms", (c) => c.currentPing, 1);
+defineStat("Latence", "Latence moyenne historique", "ms", (c) => statsMean(c.pingValues), 1);
+defineStat("Latence", "Latence médiane historique", "ms", (c) => statsMedian(c.pingValues), 1);
+defineStat("Latence", "Meilleure latence", "ms", (c) => c.pingValues.length ? Math.min(...c.pingValues) : null, 1);
+defineStat("Latence", "Latence la plus haute", "ms", (c) => c.pingValues.length ? Math.max(...c.pingValues) : null, 1);
+defineStat("Latence", "95e percentile de latence", "ms", (c) => statsPercentile(c.pingValues, 0.95), 1);
+defineStat("Latence", "Gigue moyenne", "ms", (c) => statsMean(c.jitterValues), 1);
+defineStat("Latence", "Perte moyenne de paquets", "%", (c) => statsMean(c.lossValues), 2);
+defineStat("Latence", "Réponses ping estimées", "%", (c) => c.lossValues.length ? 100 - statsMean(c.lossValues) : null, 1);
+defineStat("Latence", "Perte de paquets maximale", "%", (c) => c.lossValues.length ? Math.max(...c.lossValues) : null, 1);
+
+defineStat("DNS", "Dernier temps DNS actuel", "ms", (c) => c.latestCurrentDns ? c.latestCurrentDns.median : null, 1);
+defineStat("DNS", "Temps moyen du DNS actuel", "ms", (c) => statsMean(c.dnsValues), 1);
+defineStat("DNS", "Serveur le plus rapide", "", (c) => c.fastestDns ? c.fastestDns.name : null, 0);
+defineStat("DNS", "Meilleure médiane DNS", "ms", (c) => c.fastestDns ? c.fastestDns.median : null, 1);
+defineStat("DNS", "Pire médiane DNS", "ms", (c) => c.slowestDns ? c.slowestDns.median : null, 1);
+defineStat("DNS", "Avantage du plus rapide", "ms", (c) => c.fastestDns && c.latestCurrentDns && c.latestCurrentDns.median !== null ? c.latestCurrentDns.median - c.fastestDns.median : null, 1);
+defineStat("DNS", "Requêtes DNS en échec", "requêtes", (c) => c.allDnsFailures, 0);
+defineStat("DNS", "Taux de réussite DNS", "%", (c) => c.allDnsAttempts ? (c.allDnsAttempts - c.allDnsFailures) / c.allDnsAttempts * 100 : null, 1);
+defineStat("DNS", "Échecs du DNS actuel", "%", (c) => c.latestCurrentDns ? Number(c.latestCurrentDns.failures) / 5 * 100 : null, 0);
+defineStat("DNS", "Fournisseur le plus souvent gagnant", "", (c) => c.topDns, 0);
+
+defineStat("Ethernet", "Vitesse Ethernet négociée", "Mbit/s", (c) => c.activeEthernet ? c.activeEthernet.speed_mbps : null, 1);
+defineStat("Ethernet", "Capacité maximale de la carte", "Mbit/s", (c) => c.activeEthernet ? c.activeEthernet.max_mbps : null, 0);
+defineStat("Ethernet", "Utilisation de capacité", "%", (c) => c.activeEthernet && c.activeEthernet.speed_mbps && c.activeEthernet.max_mbps ? c.activeEthernet.speed_mbps / c.activeEthernet.max_mbps * 100 : null, 1);
+defineStat("Ethernet", "Coupures recensées sur 30 jours", "coupures", (c) => c.activeEthernet && c.activeEthernet.history ? c.activeEthernet.history.down : null, 0);
+defineStat("Ethernet", "Coupures recensées sur 24 heures", "coupures", (c) => c.activeEthernet && c.activeEthernet.history ? c.activeEthernet.history.down_24h : null, 0);
+defineStat("Ethernet", "Meilleure vitesse sur 30 jours", "Mbit/s", (c) => c.activeEthernet && c.activeEthernet.history ? c.activeEthernet.history.best_mbps : null, 1);
+defineStat("Ethernet", "Lien Ethernet actif", "", (c) => c.activeEthernet ? (c.activeEthernet.up ? "Oui" : "Non") : null, 0);
+defineStat("Ethernet", "Cartes en half-duplex", "cartes", (c) => c.adapters.filter((a) => a.duplex === "half").length, 0);
+defineStat("Ethernet", "Erreurs de trame relevées", "erreurs", (c) => c.activeEthernet ? c.activeEthernet.errors : null, 0);
+defineStat("Ethernet", "Ethernet utilisé pour Internet", "", (c) => c.activeEthernet ? (c.activeEthernet.default_route ? "Oui" : "Non") : null, 0);
+
+defineStat("Wi-Fi", "Signal Wi-Fi le plus récent", "%", (c) => c.newestWifi, 0);
+defineStat("Wi-Fi", "Signal moyen", "%", (c) => statsMean(c.wifiSignals), 1);
+defineStat("Wi-Fi", "Signal minimum", "%", (c) => c.wifiSignals.length ? Math.min(...c.wifiSignals) : null, 0);
+defineStat("Wi-Fi", "Signal maximum", "%", (c) => c.wifiSignals.length ? Math.max(...c.wifiSignals) : null, 0);
+defineStat("Wi-Fi", "Écart-type du signal", "points", (c) => statsStd(c.wifiSignals), 1);
+defineStat("Wi-Fi", "Mesures sous 50 %", "%", (c) => c.wifiSignals.length ? c.wifiSignals.filter((v) => v < 50).length / c.wifiSignals.length * 100 : null, 1);
+defineStat("Wi-Fi", "Mesures à 80 % ou plus", "%", (c) => c.wifiSignals.length ? c.wifiSignals.filter((v) => v >= 80).length / c.wifiSignals.length * 100 : null, 1);
+defineStat("Wi-Fi", "Nombre de mesures de signal", "mesures", (c) => c.wifiSignals.length, 0);
+defineStat("Wi-Fi", "Tendance du signal", "%", (c) => c.currentSignalTrend, 1);
+defineStat("Wi-Fi", "Type de carte Internet", "", (c) => c.latestDiag && c.latestDiag.data.status ? c.latestDiag.data.status.type : null, 0);
+
+defineStat("Fiabilité", "Disponibilité observée du câble", "%", (c) => c.live.length ? c.live.filter((r) => r.data.up).length / c.live.length * 100 : null, 1);
+defineStat("Fiabilité", "Points câble hors ligne", "points", (c) => c.live.filter((r) => !r.data.up).length, 0);
+defineStat("Fiabilité", "Changements d'état du câble", "changements", (c) => c.liveTransitions, 0);
+defineStat("Fiabilité", "Plus longue coupure observée", "s", (c) => c.longestDownSeconds, 1);
+defineStat("Fiabilité", "Intervalle moyen entre points", "s", (c) => statsMean(c.liveIntervals), 1);
+defineStat("Fiabilité", "Diagnostics avec perte", "%", (c) => c.diagnostics.length ? c.diagnostics.filter((r) => {
+  const rows = r.data.ping && Array.isArray(r.data.ping.internet) ? r.data.ping.internet : [];
+  return rows.some((x) => Number(x.loss) > 0);
+}).length / c.diagnostics.length * 100 : null, 1);
+defineStat("Fiabilité", "Diagnostics sans perte", "%", (c) => c.diagnostics.length ? c.allLossFree / c.diagnostics.length * 100 : null, 1);
+defineStat("Fiabilité", "Requêtes DNS en échec", "requêtes", (c) => c.allDnsFailures, 0);
+defineStat("Fiabilité", "Durée moyenne d'un diagnostic", "s", (c) => meanField(c.diagnostics.map((r) => r.data), "elapsedMs") === null ? null : meanField(c.diagnostics.map((r) => r.data), "elapsedMs") / 1000, 1);
+defineStat("Fiabilité", "Actions ayant retourné une erreur", "erreurs", (c) => c.allErrors, 0);
+
+defineStat("Tendances", "Tendance du débit", "%", (c) => statsTrend(c.speedValues), 1);
+defineStat("Tendances", "Tendance de la latence", "%", (c) => statsTrend(c.pingValues), 1);
+defineStat("Tendances", "Tendance de la gigue", "%", (c) => statsTrend(c.jitterValues), 1);
+defineStat("Tendances", "Tendance des pertes", "points", (c) => c.lossValues.length > 1 ? c.lossValues[c.lossValues.length - 1] - c.lossValues[0] : null, 1);
+defineStat("Tendances", "Tendance du DNS actuel", "%", (c) => statsTrend(c.dnsValues), 1);
+defineStat("Tendances", "Tendance du signal Wi-Fi", "points", (c) => c.wifiSignals.length > 1 ? c.wifiSignals[c.wifiSignals.length - 1] - c.wifiSignals[0] : null, 1);
+defineStat("Tendances", "Moyenne des 7 derniers débits", "Mbit/s", (c) => statsMean(c.recentSpeeds), 1);
+defineStat("Tendances", "Moyenne des 7 dernières latences", "ms", (c) => statsMean(c.recentPings), 1);
+defineStat("Tendances", "Stabilité du débit", "/100", (c) => { const m = statsMean(c.speedValues); return m ? Math.max(0, 100 - statsStd(c.speedValues) / m * 100) : null; }, 1);
+defineStat("Tendances", "Indice synthèse réseau", "/100", (c) => c.qualityScore, 1, "Calcul indicatif : latence, perte et réponse DNS de la dernière analyse.");
+
+defineStat("Applications", "Connexions TCP ouvertes", "connexions", (c) => c.appRows.reduce((n, a) => n + (Number(a.count) || 0), 0), 0);
+defineStat("Applications", "Applications avec connexions", "applications", (c) => c.appRows.length, 0);
+defineStat("Applications", "Application la plus connectée", "", (c) => c.appRows.length ? c.appRows.slice().sort((a, b) => Number(b.count) - Number(a.count))[0].process : null, 0);
+defineStat("Applications", "Part des connexions de la première", "%", (c) => {
+  const total = c.appRows.reduce((n, a) => n + (Number(a.count) || 0), 0);
+  return total && c.appRows.length ? Number(c.appRows.slice().sort((a, b) => Number(b.count) - Number(a.count))[0].count) / total * 100 : null;
+}, 1);
+defineStat("Applications", "Moyenne de connexions par application", "connexions", (c) => c.appRows.length ? c.appRows.reduce((n, a) => n + (Number(a.count) || 0), 0) / c.appRows.length : null, 1);
+defineStat("Applications", "Maximum sur une application", "connexions", (c) => c.appRows.length ? Math.max(...c.appRows.map((a) => Number(a.count) || 0)) : null, 0);
+defineStat("Applications", "Minimum sur une application", "connexions", (c) => c.appRows.length ? Math.min(...c.appRows.map((a) => Number(a.count) || 0)) : null, 0);
+defineStat("Applications", "Nombre d'instantanés enregistrés", "instantanés", (c) => c.appChecks.length, 0);
+defineStat("Applications", "Moyenne totale des connexions", "connexions", (c) => statsMean(c.appTotals), 1);
+defineStat("Applications", "Variabilité des connexions totales", "connexions", (c) => statsStd(c.appTotals), 1);
+
+defineStat("Capacité", "Données demandées par les tests", "Mo", (c) => c.requestedMB, 1);
+defineStat("Capacité", "Données reçues par les tests", "Mo", (c) => c.receivedBytes / MO, 2);
+defineStat("Capacité", "Taille du dernier échantillon", "Mo", (c) => c.currentSpeed ? c.currentSpeed.data.bytes / MO : null, 2);
+defineStat("Capacité", "Réception par rapport au volume demandé", "%", (c) => c.requestedMB ? c.receivedBytes / (c.requestedMB * MO) * 100 : null, 1);
+defineStat("Capacité", "Temps estimé pour 1 Gio", "s", (c) => { const m = statsMean(c.speedValues); return m ? 8589.934592 / m : null; }, 1);
+defineStat("Capacité", "Temps estimé pour 10 Gio", "min", (c) => { const m = statsMean(c.speedValues); return m ? (10 * 8589.934592 / m) / 60 : null; }, 1);
+defineStat("Capacité", "Tests au-dessus de 25 Mbit/s", "tests", (c) => c.speedValues.filter((v) => v >= 25).length, 0);
+defineStat("Capacité", "Tests au-dessus de 100 Mbit/s", "tests", (c) => c.speedValues.filter((v) => v >= 100).length, 0);
+defineStat("Capacité", "Tests au-dessus de 500 Mbit/s", "tests", (c) => c.speedValues.filter((v) => v >= 500).length, 0);
+defineStat("Capacité", "Tests au-dessus de 1 000 Mbit/s", "tests", (c) => c.speedValues.filter((v) => v >= 1000).length, 0);
+
+defineStat("Direct", "Débit descendant actuel", "Mbit/s", () => (direct.down.length ? direct.down[direct.down.length - 1] : null), 1);
+defineStat("Direct", "Débit montant actuel", "Mbit/s", () => (direct.up.length ? direct.up[direct.up.length - 1] : null), 1);
+defineStat("Direct", "Pic descendant depuis l'ouverture", "Mbit/s", () => (direct.peakDown > 0 ? direct.peakDown : null), 1);
+defineStat("Direct", "Pic montant depuis l'ouverture", "Mbit/s", () => (direct.peakUp > 0 ? direct.peakUp : null), 1);
+defineStat("Direct", "Moyenne descendante (2 min)", "Mbit/s", () => statsMean(direct.down), 1);
+defineStat("Direct", "Moyenne montante (2 min)", "Mbit/s", () => statsMean(direct.up), 1);
+defineStat("Direct", "Part du forfait utilisée maintenant", "%", () => (direct.down.length && objectifs.down > 0 ? direct.down[direct.down.length - 1] / objectifs.down * 100 : null), 0);
+defineStat("Direct", "Reçu depuis l'ouverture", "Mo", () => direct.totalRx / MO, 1);
+defineStat("Direct", "Envoyé depuis l'ouverture", "Mo", () => direct.totalTx / MO, 1);
+defineStat("Direct", "Durée du suivi en direct", "min", () => (Date.now() - direct.startedAt) / 60000, 1);
+defineStat("Direct", "Latence du dernier relevé", "ms", () => direct.ping, 1);
+defineStat("Direct", "Perte du dernier relevé", "%", () => direct.loss, 1);
+defineStat("Optimisation", "Optimisations mesurées", "essais", (c) => c.byKind("optimisation").length, 0);
+defineStat("Optimisation", "Réglages conservés", "essais", (c) => c.byKind("optimisation").filter((r) => r.data.garder).length, 0);
+defineStat("Optimisation", "Réglages annulés", "essais", (c) => c.byKind("optimisation").filter((r) => !r.data.garder).length, 0);
+defineStat("Optimisation", "Dernier gain de débit", "%", (c) => { const r = c.byKind("optimisation"); return r.length ? r[r.length - 1].data.gainDebit : null; }, 1);
+defineStat("Optimisation", "Dernière variation de latence sous charge", "%", (c) => { const r = c.byKind("optimisation"); return r.length ? r[r.length - 1].data.variationLatence : null; }, 1);
+defineStat("Optimisation", "Téléchargements de mesure", "tests", (c) => c.byKind("charge").length, 0);
+defineStat("Optimisation", "Débit moyen pendant les mesures", "Mbit/s", (c) => statsMean(statsValues(c.byKind("charge").map((r) => r.data), "mbps")), 1);
+defineStat("Optimisation", "Latence sous charge moyenne", "ms", (c) => statsMean(statsValues(c.byKind("charge").map((r) => r.data), "loadPing")), 1);
+defineStat("Optimisation", "Latence sous charge la plus haute", "ms", (c) => { const v = statsValues(c.byKind("charge").map((r) => r.data), "loadPing"); return v.length ? Math.max(...v) : null; }, 1);
+
+function formatStat(item, value) {
+  if (value === null || value === undefined || (typeof value === "number" && !Number.isFinite(value))) return "À mesurer";
+  if (typeof value === "number") {
+    const formatted = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: item.digits, maximumFractionDigits: item.digits }).format(value);
+    return item.unit ? formatted + " " + item.unit : formatted;
+  }
+  return String(value) + (item.unit ? " " + item.unit : "");
+}
+
+function statsFiltered(context) {
+  const query = ($("statsSearch") && $("statsSearch").value || "").trim().toLocaleLowerCase("fr-FR");
+  const category = $("statsCategory") ? $("statsCategory").value : "all";
+  return statDefinitions.map((item) => ({ ...item, value: item.get(context) })).filter((item) =>
+    (category === "all" || item.category === category) && (!query || (item.label + " " + item.category + " " + item.unit).toLocaleLowerCase("fr-FR").includes(query)));
+}
+
+function rendreStats() {
+  const grid = $("statsGrid");
+  if (!grid) return;
+  const context = statsContext();
+  const list = statDefinitions.map((item) => ({ ...item, value: item.get(context) }));
+  const filtered = statsFiltered(context);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / STATS_PAGE_SIZE));
+  statsPageIndex = Math.min(statsPageIndex, totalPages - 1);
+  const start = statsPageIndex * STATS_PAGE_SIZE;
+  grid.replaceChildren();
+  filtered.slice(start, start + STATS_PAGE_SIZE).forEach((item) => {
+    const tile = el("article", null, "stat-tile");
+    tile.appendChild(el("div", item.label, "stat-label"));
+    tile.appendChild(el("div", formatStat(item, item.value), "stat-value"));
+    tile.appendChild(el("div", item.category + (item.note ? " · " + item.note : ""), "stat-note"));
+    grid.appendChild(tile);
+  });
+  const available = list.filter((item) => item.value !== null && item.value !== undefined).length;
+  $("statsSummary").textContent = list.length + " indicateurs · " + available + " chiffrés · " + (list.length - available) + " à mesurer";
+  $("statsPage").textContent = filtered.length ? "" + (statsPageIndex + 1) + " / " + totalPages + " · " + filtered.length + " résultats" : "Aucun indicateur trouvé";
+  $("statsPrev").disabled = statsPageIndex <= 0;
+  $("statsNext").disabled = statsPageIndex >= totalPages - 1;
+  $("statsUpdated").textContent = "Actualisé à " + new Date(statsLastRefresh).toLocaleTimeString("fr-FR");
+  dessinerCourbeStats(context);
+}
+
+function dessinerCourbeStats(context) {
+  const canvas = $("statsChart");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(rect.width * ratio));
+  canvas.height = Math.max(1, Math.round(190 * ratio));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const width = rect.width;
+  const height = 190;
+  const kind = $("statsChartType") ? $("statsChartType").value : "speed";
+  const palette = getComputedStyle(document.documentElement);
+  const color = (name) => palette.getPropertyValue(name).trim();
+  let values = [];
+  let label = "";
+  if (kind === "speed") { values = context.speeds.map((r) => r.data.mbps); label = "Débit téléchargement (Mbit/s)"; }
+  if (kind === "ping") { values = context.pingValues; label = "Latence Internet moyenne par diagnostic (ms)"; }
+  if (kind === "dns") { values = context.dnsValues; label = "Médiane DNS actuelle (ms)"; }
+  if (kind === "wifi") { values = context.wifiSignals; label = "Signal Wi-Fi (%)"; }
+  if (kind === "load") { values = context.byKind("charge").map((r) => r.data.loadPing); label = "Latence pendant un téléchargement (ms)"; }
+  values = values.filter((v) => typeof v === "number" && Number.isFinite(v)).slice(-40);
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = color("--bord");
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    const y = 16 + i * (height - 36) / 4;
+    ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(width - 12, y); ctx.stroke();
+  }
+  ctx.fillStyle = color("--sec");
+  ctx.font = "12px Segoe UI, sans-serif";
+  ctx.fillText(label, 12, 15);
+  if (!values.length) {
+    ctx.fillText("Lancez une mesure pour voir la courbe.", 12, 100);
+    $("statsChartCaption").textContent = "Aucune série disponible pour cette mesure.";
+    return;
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const spread = max - min || Math.max(1, max * 0.1);
+  const left = 36;
+  const top = 28;
+  const plotWidth = Math.max(1, width - left - 12);
+  const plotHeight = height - top - 22;
+  ctx.strokeStyle = color("--acc");
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  values.forEach((value, i) => {
+    const x = left + (values.length < 2 ? plotWidth : i * plotWidth / (values.length - 1));
+    const y = top + plotHeight - (value - min) / spread * plotHeight;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = color("--txt");
+  ctx.fillText("Max " + max.toFixed(1), width - 90, 15);
+  ctx.fillText("Min " + min.toFixed(1), 12, height - 5);
+  $("statsChartCaption").textContent = values.length + " points affichés (40 maximum) · dernière valeur : " + values[values.length - 1].toFixed(1) + ".";
+}
+
+function telechargerStats(format) {
+  const metrics = statDefinitions.map((item) => ({ categorie: item.category, indicateur: item.label, valeur: item.get(statsContext()), unite: item.unit }));
+  let contenu;
+  let type;
+  let extension;
+  if (format === "csv") {
+    const quote = (value) => '"' + String(value === null || value === undefined ? "" : value).replace(/"/g, '""') + '"';
+    contenu = ["categorie;indicateur;valeur;unite", ...metrics.map((m) => [m.categorie, m.indicateur, m.valeur, m.unite].map(quote).join(";"))].join("\r\n");
+    type = "text/csv;charset=utf-8";
+    extension = "csv";
+  } else {
+    contenu = JSON.stringify({ exporteLe: new Date().toISOString(), indicateurs: metrics, historique: statsState.records }, null, 2);
+    type = "application/json;charset=utf-8";
+    extension = "json";
+  }
+  const url = URL.createObjectURL(new Blob(["\ufeff", contenu], { type }));
+  const lien = el("a");
+  lien.href = url;
+  lien.download = "netboost-statistiques." + extension;
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function el(tag, texte, classe) {
   const n = document.createElement(tag);
@@ -318,7 +1074,8 @@ async function api(chemin, methode, corps) {
 async function lancerAction(btn, errId, fn) {
   if (occupe) return;
   occupe = true;
-  const boutons = Array.from(document.querySelectorAll("button"));
+  // Les tuiles de performance gardent leur contenu : lancerAction ne les réécrit pas.
+  const boutons = Array.from(document.querySelectorAll("button:not(.perf-tile)"));
   const libelles = boutons.map((b) => b.textContent);
   boutons.forEach((b) => { b.disabled = true; });
   if (btn) btn.textContent = "En cours...";
@@ -327,6 +1084,7 @@ async function lancerAction(btn, errId, fn) {
     await fn();
   } catch (e) {
     const msg = (e && e.message) ? e.message : String(e);
+    statsRecord("failure", { message: msg });
     if (errId) $(errId).textContent = msg;
     else journal("Erreur : " + msg, "err");
   } finally {
@@ -409,6 +1167,7 @@ function fmtLien(l) {
 async function verifierEthernet() {
   await lancerAction($("btnEth"), "ethErr", async () => {
     const r = await api("/api/ethernet");
+    statsRecord("ethernet", { adapters: r.adapters || [] });
     const d = $("ethDetails");
     d.replaceChildren();
     if (!r.adapters.length) d.appendChild(el("p", "Aucune carte Ethernet détectée."));
@@ -443,7 +1202,7 @@ function suivreCable() {
     $("btnLive").textContent = "Suivre le câble en direct";
     return;
   }
-  const etat = { timer: 0, dernier: null };
+  const etat = { timer: 0, dernier: null, lastUp: null, lastSample: 0 };
   suivi = etat;
   $("btnLive").textContent = "Arrêter le suivi";
   zone.textContent = "Lecture du lien...";
@@ -456,6 +1215,12 @@ function suivreCable() {
       zone.textContent = texte;
       if (etat.dernier !== null && etat.dernier !== texte) journal("Câble : " + etat.dernier + " → " + texte, l.up ? "" : "err");
       etat.dernier = texte;
+      const maintenant = Date.now();
+      if (etat.lastUp === null || etat.lastUp !== !!l.up || maintenant - etat.lastSample >= 10000) {
+        statsRecord("live", { up: !!l.up, speed_mbps: l.speed_mbps, duplex: l.duplex });
+        etat.lastSample = maintenant;
+        etat.lastUp = !!l.up;
+      }
       etat.timer = setTimeout(lire, 1000);
     } catch (e) {
       if (suivi === etat) suivreCable();
@@ -501,13 +1266,15 @@ function verdict(ping, dns) {
   return { cls: "ok", court: "saine", text: "La connexion est saine." };
 }
 
-function afficherDiagnostic(ping, dns) {
+function afficherDiagnostic(ping, dns, status, elapsedMs) {
+  statsRecord("diagnostic", { ping, dns, status, elapsedMs });
   const v = verdict(ping, dns);
   enregistrer("ping", moyenne(ping.internet.map((t) => t.avg)));
   enregistrer("gigue", moyenne(ping.internet.map((t) => t.jitter)));
   enregistrer("perte", moyenne(ping.internet.map((t) => t.loss)));
   const actuel = dns.find((d) => d.key === "actuel");
   if (actuel) enregistrer("dns", actuel.median);
+  majLatence(ping.internet, ping.box);
 
   const box = $("verdict");
   box.textContent = v.text;
@@ -545,8 +1312,9 @@ async function analyser() {
   $("details").replaceChildren();
   const ajouter = (t) => etapes.appendChild(el("li", t));
   await lancerAction($("btnAnalyse"), "diagErr", async () => {
+    const started = performance.now();
     ajouter("1/3 Lecture de la carte et de la box...");
-    await chargerEtat();
+    const status = await chargerEtat();
     ajouter("Carte lue.");
     ajouter("2/3 Ping vers la box, 1.1.1.1 et 8.8.8.8 (20 pings chacun)...");
     const ping = await api("/api/ping");
@@ -554,7 +1322,7 @@ async function analyser() {
     ajouter("3/3 Test des serveurs DNS (5 sites chacun)...");
     const dns = await api("/api/dnstest");
     ajouter("Test DNS terminé.");
-    afficherDiagnostic(ping, dns);
+    afficherDiagnostic(ping, dns, status, performance.now() - started);
   });
 }
 
@@ -622,6 +1390,7 @@ async function testerDebit() {
         throw new Error("Mesure invalide. Relancez le test.");
       }
       const mbit = octets * 8 / secondes / 1000000;
+      statsRecord("speed", { mbps: mbit, bytes: octets, seconds: secondes, requestedMB: mo });
       $("speedResult").textContent = mbit.toFixed(1) + " Mbit/s";
       $("speedDetail").textContent = "Soit " + (octets / secondes / MO).toFixed(2) + " Mo/s : " +
         (octets / MO).toFixed(1) + " Mo reçus en " + secondes.toFixed(1) + " s.";
@@ -643,10 +1412,52 @@ function reglage(btnId, chemin, nom, resume, confirmation) {
     if (confirmation && !confirm(confirmation)) return;
     lancerAction($(btnId), "settingsErr", async () => {
       const r = await api(chemin, "POST");
+      statsRecord("action", { name: nom });
       journal(nom + " : " + resume(r));
       await chargerEtat();
     });
   });
+}
+
+// Adresse IPv4 acceptee : forme pointee stricte, sans zeros de tete, sans 0.0.0.0, diffusion ou multidiffusion.
+const MOTIF_IPV4 = /^(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}$/;
+const DNS_PERSO_KEY = "netboost.dnsPerso";
+
+function adresseDnsValide(texte) {
+  const t = String(texte || "").trim();
+  if (!MOTIF_IPV4.test(t)) return null;
+  const premier = Number(t.split(".")[0]);
+  if (t === "0.0.0.0" || t === "255.255.255.255" || (premier >= 224 && premier <= 239)) return null;
+  return t;
+}
+
+function dnsPersoSaisie() {
+  const principale = adresseDnsValide($("dnsPrim").value);
+  if (!principale) throw new Error("Adresse principale invalide. Indiquez une adresse IPv4 comme 9.9.9.9.");
+  let secondaire = "";
+  const brute = $("dnsSec").value.trim();
+  if (brute !== "") {
+    secondaire = adresseDnsValide(brute);
+    if (!secondaire) throw new Error("Adresse secondaire invalide. Indiquez une adresse IPv4, ou laissez le champ vide.");
+    if (secondaire === principale) secondaire = "";
+  }
+  return { principale, secondaire };
+}
+
+function majChoixDns() {
+  $("dnsPerso").hidden = $("dnsSel").value !== "perso";
+}
+
+function sauverDnsPerso(principale, secondaire) {
+  try { localStorage.setItem(DNS_PERSO_KEY, JSON.stringify({ principale, secondaire })); } catch (e) { /* Stockage indisponible. */ }
+}
+
+function restaurerDnsPerso() {
+  try {
+    const s = JSON.parse(localStorage.getItem(DNS_PERSO_KEY) || "{}");
+    if (adresseDnsValide(s.principale)) $("dnsPrim").value = s.principale;
+    if (adresseDnsValide(s.secondaire)) $("dnsSec").value = s.secondaire;
+  } catch (e) { /* Stockage indisponible ou donnee corrompue. */ }
 }
 
 function appliquerDns() {
@@ -655,9 +1466,30 @@ function appliquerDns() {
   const choix = sel.value;
   const libelle = sel.options[sel.selectedIndex].textContent;
   lancerAction($("btnDns"), "settingsErr", async () => {
-    const r = await api("/api/dns", "POST", { value: choix });
+    const corps = { value: choix };
+    if (choix === "perso") {
+      const { principale, secondaire } = dnsPersoSaisie();
+      corps.primary = principale;
+      corps.secondary = secondaire;
+    }
+    const r = await api("/api/dns", "POST", corps);
+    if (choix === "perso") sauverDnsPerso(corps.primary, corps.secondary);
+    statsRecord("action", { name: "DNS" });
     journal("DNS réglé sur " + libelle + ". Valeur relue : " + fmtDns(r.dns));
     await chargerEtat();
+  });
+}
+
+function testerDnsPerso() {
+  if (occupe) return;
+  lancerAction($("btnDnsTest"), "settingsErr", async () => {
+    const { principale } = dnsPersoSaisie();
+    const r = await api("/api/dnscheck", "POST", { value: principale });
+    const resultat = r.median === null
+      ? "aucune réponse de " + principale + " (" + r.failures + " échec(s) sur 5)."
+      : "médiane " + fmtMs(r.median) + ", " + r.failures + " échec(s) sur 5.";
+    $("dnsCheck").textContent = "Test de " + principale + " : " + resultat;
+    journal("Test du DNS " + principale + " : " + resultat);
   });
 }
 
@@ -666,6 +1498,7 @@ function toutRestaurer() {
   if (!confirm("Remettre tous les réglages modifiés à leur valeur d'origine (backup.json) ?\n\nLe vidage du cache DNS et la réparation de la pile réseau ne sont pas annulés.")) return;
   lancerAction($("btnRestore"), "restoreErr", async () => {
     const r = await api("/api/restore", "POST");
+    statsRecord("action", { name: "Restauration" });
     r.items.forEach((it) => {
       if (it.ok === null) {
         journal("Restauration " + it.name + " : " + it.expected + ".");
@@ -681,11 +1514,1080 @@ function toutRestaurer() {
 async function chargerApps() {
   await lancerAction($("btnApps"), "appsErr", async () => {
     const apps = await api("/api/apps");
+    statsRecord("apps", { apps });
     const ol = $("appsList");
     ol.replaceChildren();
     if (!apps.length) ol.appendChild(el("li", "Aucune connexion ouverte."));
     apps.forEach((a) => ol.appendChild(el("li", a.process + " (PID " + a.pid + ") : " + a.count + " connexions ouvertes")));
+    dessinerRepartition(apps);
   });
+}
+
+// ---------- Tableau de bord, objectifs, reglages avances, optimisation et priorite ----------
+
+const OBJ_KEY = "netboost-objectifs-v1";
+const LIVE_POINTS = 120;
+const CHART_W = 640;
+const CHART_H = 220;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const direct = {
+  running: true, timer: 0, last: null, name: "", type: "", speed: "",
+  down: [], up: [], peakDown: 0, peakUp: 0, totalRx: 0, totalTx: 0,
+  startedAt: Date.now(), ping: null, loss: null, box: null, pingAt: null
+};
+const jauges = {};
+let objectifs = { down: 150, up: 0, ping: 30, loss: 1 };
+let params = [];
+
+const PROFILS = {
+  // Les valeurs « 1 » / « 0 » sont les valeurs brutes du pilote (1 = activé).
+  debit: { "tcp.autotuning": "Normal", "offload.rss": "Enabled", "nic.ReceiveBuffers": "max", "nic.TransmitBuffers": "max", "nic.InterruptModeration": "1" },
+  latence: { "tcp.autotuning": "Normal", "offload.rss": "Enabled", "nic.InterruptModeration": "0" },
+  equilibre: { "tcp.autotuning": "Normal", "offload.rss": "Enabled", "nic.InterruptModeration": "1" }
+};
+const PROFILS_NOMS = { debit: "Débit maximal", latence: "Latence basse", equilibre: "Équilibré" };
+
+// Libellés français : les noms renvoyés par certains pilotes sont mal encodés.
+const LIBELLES_OPTIONS = {
+  "tcp.autotuning": { "Disabled": "Désactivé", "HighlyRestricted": "Très restreint", "Restricted": "Restreint", "Normal": "Normal", "Experimental": "Expérimental" },
+  "tcp.ecn": { "Enabled": "Activé", "Disabled": "Désactivé" },
+  "offload.rss": { "Enabled": "Activé", "Disabled": "Désactivé" },
+  "nic.InterruptModeration": { "0": "Désactivé", "1": "Activé" },
+  "nic.LsoV2IPv4": { "0": "Désactivé", "1": "Activé" },
+  "nic.FlowControl": { "0": "Désactivé", "1": "Émission seule", "2": "Réception seule", "3": "Réception et émission", "4": "Négociation automatique" }
+};
+
+function libelleOption(cle, o) {
+  const t = LIBELLES_OPTIONS[cle];
+  return t && t[o.v] ? t[o.v] : o.t;
+}
+
+function debitLienMbps(texte) {
+  const m = /(\d+(?:[.,]\d+)?)\s*([GM])bps/i.exec(texte || "");
+  if (!m) return null;
+  const v = parseFloat(m[1].replace(",", "."));
+  return m[2].toUpperCase() === "G" ? v * 1000 : v;
+}
+
+const PARAM_META = {
+  "tcp.autotuning": { groupe: "TCP", label: "Ajustement automatique de la fenêtre TCP", help: "« Normal » est le réglage recommandé par Windows. « Restricted » et « Disabled » bornent le débit : à éviter sauf diagnostic." },
+  "tcp.congestion": { groupe: "TCP", label: "Algorithme de contrôle de congestion", help: "Décide à quelle vitesse le PC envoie face aux encombrements. CUBIC est le choix moderne ; NewReno est plus prudent. Effet à mesurer." },
+  "tcp.ecn": { groupe: "TCP", label: "Notification explicite de congestion (ECN)", help: "Le routeur signale l'encombrement sans perdre de paquets. Certaines box anciennes gèrent mal ce signal : désactivez-le si des sites ne chargent plus." },
+  "offload.rss": { groupe: "Carte réseau", label: "Répartition RSS sur plusieurs cœurs", help: "Répartit le trafic réseau sur plusieurs cœurs du processeur. Recommandé sur une liaison gigabit." },
+  "nic.ReceiveBuffers": { groupe: "Carte réseau", label: "Tampons de réception", help: "Mémoire de la carte pour les paquets reçus. Plus grand : débit plus stable sous forte charge, mais un peu plus de latence." },
+  "nic.TransmitBuffers": { groupe: "Carte réseau", label: "Tampons d'émission", help: "Mémoire pour les paquets envoyés. Utile pour les envois rapides (sauvegarde, partage de fichiers)." },
+  "nic.InterruptModeration": { groupe: "Carte réseau", label: "Regroupement des interruptions", help: "Activé : moins de charge du processeur, latence un peu plus haute. Désactivé : latence plus basse, plus de charge du processeur." },
+  "nic.FlowControl": { groupe: "Carte réseau", label: "Contrôle de flux Ethernet", help: "Permet à la carte et au switch de se ralentir au lieu de perdre des paquets. Effet à mesurer." },
+  "nic.LsoV2IPv4": { groupe: "Carte réseau", label: "Découpage des gros envois (LSO v2)", help: "Laisse la carte découper les gros envois TCP. Réduit la charge du processeur." }
+};
+
+function metaPour(cle) {
+  return PARAM_META[cle] || { groupe: "Autres", label: cle, help: "" };
+}
+
+function svgEl(tag, attrs) {
+  const n = document.createElementNS(SVG_NS, tag);
+  if (attrs) Object.keys(attrs).forEach((k) => n.setAttribute(k, String(attrs[k])));
+  return n;
+}
+
+function svgTexte(texte, attrs) {
+  const n = svgEl("text", attrs);
+  n.textContent = texte;
+  return n;
+}
+
+function fmtAxe(v) { return v >= 20 ? String(Math.round(v)) : v.toFixed(1); }
+
+function niceMax(v) {
+  const puissance = Math.pow(10, Math.floor(Math.log10(v)));
+  const m = v / puissance;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * puissance;
+}
+
+function nombreSur(input, defaut) {
+  const v = parseFloat(String(input.value).replace(",", "."));
+  return Number.isFinite(v) && v >= 0 ? v : defaut;
+}
+
+function lireObjectifs() {
+  try {
+    const s = JSON.parse(localStorage.getItem(OBJ_KEY) || "{}");
+    ["down", "up", "ping", "loss"].forEach((k) => {
+      if (typeof s[k] === "number" && Number.isFinite(s[k]) && s[k] >= 0) objectifs[k] = s[k];
+    });
+  } catch (e) { /* Stockage indisponible : valeurs par défaut. */ }
+  $("objDown").value = objectifs.down;
+  $("objUp").value = objectifs.up;
+  $("objPing").value = objectifs.ping;
+  $("objLoss").value = objectifs.loss;
+}
+
+function enregistrerObjectifs() {
+  objectifs = {
+    down: nombreSur($("objDown"), 150), up: nombreSur($("objUp"), 0),
+    ping: nombreSur($("objPing"), 30), loss: nombreSur($("objLoss"), 1)
+  };
+  try { localStorage.setItem(OBJ_KEY, JSON.stringify(objectifs)); } catch (e) { /* Stockage indisponible. */ }
+  rendreDirect();
+}
+
+function creerJauge(id) {
+  const svg = $(id);
+  svg.replaceChildren();
+  svg.appendChild(svgEl("circle", { cx: 80, cy: 80, r: 66, class: "gauge-bg" }));
+  const arc = svgEl("circle", { cx: 80, cy: 80, r: 66, class: "gauge-arc", pathLength: 100, transform: "rotate(-90 80 80)", "stroke-dasharray": "0 100" });
+  svg.appendChild(arc);
+  const val = svgTexte("—", { x: 80, y: 84, "text-anchor": "middle", class: "gauge-val" });
+  const sub = svgTexte("", { x: 80, y: 106, "text-anchor": "middle", class: "gauge-sub" });
+  svg.append(val, sub);
+  return { arc, val, sub };
+}
+
+function majJauge(j, fraction, texte, sousTexte, etat) {
+  const f = fraction === null || !Number.isFinite(fraction) ? 0 : Math.max(0, Math.min(1, fraction));
+  j.arc.setAttribute("stroke-dasharray", (f * 100).toFixed(2) + " 100");
+  j.arc.setAttribute("class", "gauge-arc" + (etat ? " " + etat : ""));
+  j.val.textContent = texte;
+  j.sub.textContent = sousTexte || "";
+}
+
+function majNoeud(id, valeur, sousTexte, etat) {
+  const n = $(id);
+  n.className = "flow-node" + (etat ? " " + etat : "");
+  n.querySelector(".flow-val").textContent = valeur;
+  n.querySelector(".flow-sub").textContent = sousTexte;
+}
+
+function pousserEchantillon(down, up) {
+  direct.down.push(down);
+  direct.up.push(up);
+  if (direct.down.length > LIVE_POINTS) { direct.down.shift(); direct.up.shift(); }
+  direct.peakDown = Math.max(direct.peakDown, down);
+  direct.peakUp = Math.max(direct.peakUp, up);
+}
+
+function dessinerDirect() {
+  const svg = $("liveChart");
+  svg.replaceChildren();
+  const gauche = 46, haut = 14, bas = 28, droite = 14;
+  const w = CHART_W - gauche - droite;
+  const h = CHART_H - haut - bas;
+  const max = niceMax(Math.max(10, direct.peakDown, direct.peakUp, objectifs.down || 0) * 1.08);
+  const y = (v) => haut + h - (Math.min(v, max) / max) * h;
+  const n = direct.down.length;
+  const x = (i) => gauche + (w * (LIVE_POINTS - n + i)) / (LIVE_POINTS - 1);
+  for (let i = 0; i <= 4; i++) {
+    const yy = haut + (h * i) / 4;
+    svg.appendChild(svgEl("line", { x1: gauche, x2: CHART_W - droite, y1: yy, y2: yy, class: "lg-grid" }));
+    svg.appendChild(svgTexte(fmtAxe(max * (4 - i) / 4), { x: gauche - 8, y: yy + 4, "text-anchor": "end", class: "axe" }));
+  }
+  if (objectifs.down > 0 && objectifs.down <= max) {
+    const yc = y(objectifs.down);
+    svg.appendChild(svgEl("line", { x1: gauche, x2: CHART_W - droite, y1: yc, y2: yc, class: "cible" }));
+  }
+  if (n >= 2) {
+    const pts = direct.down.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
+    const aire = pts.concat([x(n - 1).toFixed(1) + "," + (haut + h), x(0).toFixed(1) + "," + (haut + h)]).join(" ");
+    svg.appendChild(svgEl("polygon", { points: aire, class: "aire-down" }));
+    svg.appendChild(svgEl("polyline", { points: pts.join(" "), class: "line-down" }));
+    const pu = direct.up.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
+    svg.appendChild(svgEl("polyline", { points: pu.join(" "), class: "line-up" }));
+  }
+  svg.appendChild(svgTexte("il y a 2 min", { x: gauche, y: CHART_H - 8, class: "axe" }));
+  svg.appendChild(svgTexte("maintenant", { x: CHART_W - droite, y: CHART_H - 8, "text-anchor": "end", class: "axe" }));
+  $("liveLegend").textContent = "Trait bleu : téléchargement · vert : envoi · pointillé orange : votre forfait. Échelle maximale : " + fmtAxe(max) + " Mbit/s.";
+}
+
+function rendreDirect() {
+  const down = direct.down.length ? direct.down[direct.down.length - 1] : null;
+  const up = direct.up.length ? direct.up[direct.up.length - 1] : null;
+  const planDown = objectifs.down > 0 ? objectifs.down : null;
+  const planUp = objectifs.up > 0 ? objectifs.up : null;
+  majJauge(jauges.down, down !== null && planDown ? down / planDown : null,
+    down === null ? "—" : down.toFixed(1) + " Mb/s",
+    planDown ? (down === null ? "en attente" : Math.round(down / planDown * 100) + " % du forfait") : "forfait à renseigner", "");
+  majJauge(jauges.up, up !== null && planUp ? up / planUp : null,
+    up === null ? "—" : up.toFixed(1) + " Mb/s",
+    planUp ? (up === null ? "en attente" : Math.round(up / planUp * 100) + " % du forfait") : "forfait montant inconnu", "up");
+  const p = direct.ping;
+  const cibleP = objectifs.ping > 0 ? objectifs.ping : 30;
+  let etatP = "";
+  if (p !== null) etatP = p <= cibleP ? "ok" : (p <= 2 * cibleP ? "warn" : "err");
+  majJauge(jauges.ping, p === null ? null : p / (2 * cibleP),
+    p === null ? "—" : Math.round(p) + " ms", "cible ≤ " + cibleP + " ms", etatP);
+  const perte = direct.loss;
+  const cibleL = objectifs.loss > 0 ? objectifs.loss : 1;
+  let etatL = "";
+  if (perte !== null) etatL = perte <= cibleL ? "ok" : (perte <= 2 * cibleL ? "warn" : "err");
+  majJauge(jauges.loss, perte === null ? null : perte / 5,
+    perte === null ? "—" : perte.toFixed(1) + " %", "cible ≤ " + cibleL + " %", etatL);
+  majNoeud("fPc", down === null ? "—" : down.toFixed(1) + " Mb/s",
+    up === null ? "en attente" : "envoi " + up.toFixed(1) + " Mb/s", "");
+  const lien = debitLienMbps(direct.speed);
+  const lienLimite = lien !== null && direct.type === "Ethernet" && lien < 1000;
+  majNoeud("fCarte", direct.speed || "—",
+    lienLimite ? "lien limité à " + lien + " Mb/s : vérifiez le câble et le port" : (direct.name ? (direct.type || "") + " · " + direct.name : ""),
+    lienLimite ? "warn" : "");
+  const box = direct.box;
+  majNoeud("fBox", box ? Math.round(box.avg) + " ms" : "non mesuré",
+    box ? "perte " + box.loss.toFixed(1) + " %" : "cliquez sur Mesurer la latence",
+    box ? (box.avg <= 10 ? "ok" : box.avg <= 30 ? "warn" : "err") : "");
+  majNoeud("fNet", p === null ? "non mesuré" : Math.round(p) + " ms",
+    perte === null ? "" : "perte " + perte.toFixed(1) + " %", etatP);
+  dessinerDirect();
+}
+
+async function tictacDirect() {
+  if (!direct.running) return;
+  try {
+    const c = await api("/api/counters");
+    if (direct.last && direct.last.name === c.name) {
+      const dt = (c.t - direct.last.t) / 1000;
+      if (dt > 0) {
+        const dRx = Math.max(0, c.rx - direct.last.rx);
+        const dTx = Math.max(0, c.tx - direct.last.tx);
+        direct.totalRx += dRx;
+        direct.totalTx += dTx;
+        pousserEchantillon(dRx * 8 / dt / 1000000, dTx * 8 / dt / 1000000);
+      }
+    }
+    direct.last = c;
+    direct.name = c.name;
+    direct.type = c.type || "";
+    direct.speed = c.speed || "";
+    $("directErr").textContent = "";
+    rendreDirect();
+  } catch (e) {
+    $("directErr").textContent = e.message;
+  }
+  clearTimeout(direct.timer);
+  direct.timer = setTimeout(tictacDirect, 1000);
+}
+
+function basculerDirect() {
+  direct.running = !direct.running;
+  $("btnDirect").textContent = direct.running ? "Pause" : "Reprendre";
+  clearTimeout(direct.timer);
+  if (direct.running) tictacDirect();
+}
+
+function majLatence(liste, box) {
+  const lignes = Array.isArray(liste) ? liste : [liste];
+  const avec = lignes.filter((r) => r && typeof r.avg === "number");
+  const pertes = lignes.filter((r) => r && typeof r.loss === "number");
+  direct.ping = avec.length ? avec.reduce((a, r) => a + r.avg, 0) / avec.length : null;
+  direct.loss = pertes.length ? pertes.reduce((a, r) => a + r.loss, 0) / pertes.length : null;
+  direct.box = box && typeof box.avg === "number" ? box : null;
+  direct.pingAt = Date.now();
+  rendreDirect();
+}
+
+async function mesurerLatence() {
+  await lancerAction($("btnPing"), "directErr", async () => {
+    const p = await api("/api/pinglite");
+    majLatence([p.internet], p.box);
+    const perte = direct.loss === null ? "perte non mesurée" : "perte " + direct.loss.toFixed(1) + " %";
+    journal("Latence : " + (direct.ping === null ? "non mesurée" : Math.round(direct.ping) + " ms") + ", " + perte + ".");
+  });
+}
+
+function initialiserNouveautes() {
+  jauges.down = creerJauge("gDown");
+  jauges.up = creerJauge("gUp");
+  jauges.ping = creerJauge("gPing");
+  jauges.loss = creerJauge("gLoss");
+  lireObjectifs();
+  ["objDown", "objUp", "objPing", "objLoss"].forEach((id) => $(id).addEventListener("change", enregistrerObjectifs));
+  $("btnDirect").addEventListener("click", basculerDirect);
+  $("btnPing").addEventListener("click", mesurerLatence);
+  $("btnParams").addEventListener("click", () => lancerAction($("btnParams"), "paramsErr", chargerParams));
+  $("btnOpt").addEventListener("click", optimiser);
+  $("btnQos").addEventListener("click", appliquerQos);
+  $("btnQosClear").addEventListener("click", retirerQos);
+  rendreDirect();
+  tictacDirect();
+  chargerParams().catch((e) => { $("paramsErr").textContent = e.message; });
+  chargerQos().catch((e) => { $("qosErr").textContent = e.message; });
+}
+
+function dessinerRepartition(apps) {
+  const svg = $("appsDonut");
+  const legende = $("appsLegend");
+  svg.replaceChildren();
+  legende.replaceChildren();
+  const total = apps.reduce((n, a) => n + (Number(a.count) || 0), 0);
+  svg.appendChild(svgEl("circle", { cx: 21, cy: 21, r: 15.915, class: "donut-bg" }));
+  if (!total) { legende.appendChild(el("li", "Aucune connexion ouverte.")); return; }
+  let decalage = 25;
+  apps.forEach((a, i) => {
+    const part = (Number(a.count) || 0) / total * 100;
+    const couleur = "hsl(" + ((i * 67) % 360) + " 62% 52%)";
+    svg.appendChild(svgEl("circle", { cx: 21, cy: 21, r: 15.915, fill: "none", stroke: couleur, "stroke-width": 5,
+      "stroke-dasharray": part.toFixed(2) + " " + (100 - part).toFixed(2), "stroke-dashoffset": decalage.toFixed(2) }));
+    decalage -= part;
+    const li = el("li");
+    const pastille = el("i");
+    pastille.style.background = couleur;
+    li.appendChild(pastille);
+    li.appendChild(document.createTextNode(a.process + " : " + a.count + " (" + Math.round(part) + " %)"));
+    legende.appendChild(li);
+  });
+}
+
+// ----- Reglages avances -----
+
+function optionsDe(p) {
+  if (Array.isArray(p.options)) return p.options;
+  return p.options ? [p.options] : [];
+}
+
+function libelleValeur(p) {
+  const o = optionsDe(p).find((x) => x.v === p.value);
+  return o ? libelleOption(p.key, o) : p.value;
+}
+
+function valeurCible(p, cible) {
+  const opts = optionsDe(p);
+  if (cible === "max" || cible === "min") {
+    const nums = opts.map((o) => ({ v: o.v, n: parseFloat(o.v) })).filter((o) => Number.isFinite(o.n));
+    if (!nums.length) return null;
+    nums.sort((a, b) => a.n - b.n);
+    return cible === "max" ? nums[nums.length - 1].v : nums[0].v;
+  }
+  const trouve = opts.find((o) => o.t === cible || o.v === cible);
+  return trouve ? trouve.v : null;
+}
+
+async function chargerParams() {
+  const r = await api("/api/params");
+  params = Array.isArray(r.params) ? r.params : [];
+  rendreParams();
+  return params;
+}
+
+function rendreParams() {
+  const liste = $("paramsList");
+  liste.replaceChildren();
+  if (!params.length) {
+    liste.appendChild(el("p", "Aucun réglage avancé n'est disponible sur cette machine.", "sec"));
+    return;
+  }
+  let groupe = null;
+  params.forEach((p) => {
+    const m = metaPour(p.key);
+    if (m.groupe !== groupe) {
+      groupe = m.groupe;
+      liste.appendChild(el("div", groupe, "param-group"));
+    }
+    const ligne = el("div", null, "param");
+    const texte = el("div");
+    texte.appendChild(el("div", m.label, "param-name"));
+    texte.appendChild(el("div", m.help, "param-help"));
+    texte.appendChild(el("div", "Valeur actuelle : " + libelleValeur(p), "param-help"));
+    const select = el("select");
+    select.setAttribute("aria-label", m.label);
+    optionsDe(p).forEach((o) => {
+      const opt = el("option", libelleOption(p.key, o));
+      opt.value = o.v;
+      if (o.v === p.value) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", () => appliquerParam(p.key, select.value));
+    ligne.appendChild(texte);
+    ligne.appendChild(select);
+    liste.appendChild(ligne);
+  });
+}
+
+function appliquerParam(cle, valeur) {
+  if (occupe) {
+    $("paramsErr").textContent = "Une opération est en cours : réessayez dans un instant.";
+    rendreParams();
+    return;
+  }
+  const m = metaPour(cle);
+  lancerAction(null, "paramsErr", async () => {
+    try {
+      const r = await api("/api/param", "POST", { key: cle, value: valeur });
+      statsRecord("action", { name: m.label });
+      journal(m.label + " : valeur relue " + r.value + (r.ok ? " (OK)" : " (ÉCHEC : valeur différente)"), r.ok ? "" : "err");
+    } finally {
+      await chargerParams().catch(() => {});
+    }
+  });
+}
+
+// ----- Optimisation mesuree -----
+
+function majProgression(texte) {
+  $("optProgress").textContent = texte;
+}
+
+async function pingMedian(n) {
+  const valeurs = [];
+  for (let i = 0; i < n; i++) {
+    const p = await api("/api/pinglite");
+    const r = Array.isArray(p.internet) ? p.internet[0] : p.internet;
+    if (r && typeof r.avg === "number") valeurs.push(r.avg);
+  }
+  return statsMedian(valeurs);
+}
+
+async function telechargerSousCharge(mo) {
+  const echantillons = [];
+  let fini = false;
+  // Pings courts pendant le transfert : la latence monte si la ligne est saturee.
+  const sonde = (async () => {
+    while (!fini) {
+      try {
+        const p = await api("/api/pinglite");
+        const r = Array.isArray(p.internet) ? p.internet[0] : p.internet;
+        if (r && typeof r.avg === "number") echantillons.push(r.avg);
+      } catch (e) { break; }
+    }
+  })();
+  let mbit = null;
+  try {
+    const t0 = performance.now();
+    const rep = await fetch("https://speed.cloudflare.com/__down?bytes=" + mo * MO, { cache: "no-store" });
+    if (!rep.ok) throw new Error("Le test a échoué (HTTP " + rep.status + "). Aucun résultat n'est affiché.");
+    const octets = (await rep.arrayBuffer()).byteLength;
+    const secondes = (performance.now() - t0) / 1000;
+    if (octets === 0 || secondes <= 0) throw new Error("Mesure invalide. Relancez l'optimisation.");
+    mbit = octets * 8 / secondes / 1000000;
+  } finally {
+    fini = true;
+    await sonde;
+  }
+  return { mbps: mbit, loadPing: statsMedian(echantillons) };
+}
+
+async function mesurerEtat(mo) {
+  const idle = await pingMedian(3);
+  const debits = [];
+  const charges = [];
+  for (let i = 1; i <= 2; i++) {
+    majProgression("Téléchargement de mesure " + i + " sur 2 (" + mo + " Mo), latence suivie pendant le transfert...");
+    const r = await telechargerSousCharge(mo);
+    debits.push(r.mbps);
+    if (r.loadPing !== null) charges.push(r.loadPing);
+    statsRecord("charge", { mbps: r.mbps, loadPing: r.loadPing, mo });
+  }
+  return { idle, down: statsMedian(debits), load: statsMedian(charges) };
+}
+
+async function appliquerProfil(profil, appliques) {
+  const cibles = PROFILS[profil];
+  const liste = await chargerParams();
+  for (const cle of Object.keys(cibles)) {
+    const p = liste.find((x) => x.key === cle);
+    if (!p) continue;
+    const cible = valeurCible(p, cibles[cle]);
+    if (cible === null || cible === p.value) continue;
+    await api("/api/param", "POST", { key: cle, value: cible });
+    appliques.push({ key: cle, label: metaPour(cle).label, from: p.value, to: cible });
+  }
+}
+
+async function restaurerChangements(liste) {
+  for (const c of liste.slice().reverse()) {
+    await api("/api/param", "POST", { key: c.key, value: c.from });
+  }
+}
+
+function variation(a, b) {
+  if (a === null || b === null || a === undefined || b === undefined || a === 0) return null;
+  return (b - a) / a * 100;
+}
+
+function decider(avant, apres) {
+  const gainDebit = variation(avant.down, apres.down);
+  const variationLatence = variation(avant.load, apres.load);
+  let garder = false;
+  let raison = "Mesure de débit incomplète : réglage annulé.";
+  if (gainDebit !== null) {
+    if (gainDebit >= 3 && (variationLatence === null || variationLatence <= 20)) {
+      garder = true;
+      raison = "Débit en hausse sans latence sous charge dégradée de plus de 20 %.";
+    } else if (variationLatence !== null && variationLatence <= -20 && gainDebit >= -3) {
+      garder = true;
+      raison = "Latence sous charge réduite de plus de 20 % sans perte de débit.";
+    } else {
+      raison = "Pas de gain net (seuil : +3 % de débit, ou -20 % de latence sous charge). Réglage annulé.";
+    }
+  }
+  return { garder, gainDebit, variationLatence, raison };
+}
+
+function afficherOptimisation(avant, apres, d, appliques, garde) {
+  const zone = $("optResult");
+  zone.replaceChildren();
+  const f = (v, u) => (v === null || v === undefined ? "non mesuré" : v.toFixed(1) + (u ? " " + u : ""));
+  const pct = (v) => (v === null || v === undefined ? "—" : (v > 0 ? "+" : "") + v.toFixed(1) + " %");
+  zone.appendChild(tableau(["Mesure", "Avant", "Après", "Évolution"], [
+    ["Débit de téléchargement", f(avant.down, "Mbit/s"), f(apres.down, "Mbit/s"), pct(d.gainDebit)],
+    ["Latence au repos", f(avant.idle, "ms"), f(apres.idle, "ms"), pct(variation(avant.idle, apres.idle))],
+    ["Latence pendant un téléchargement", f(avant.load, "ms"), f(apres.load, "ms"), pct(d.variationLatence)]
+  ]));
+  const v = el("div", null, "verdict " + (garde ? "ok" : "warn"));
+  v.appendChild(el("strong", garde ? "Réglages conservés." : "Réglages annulés : retour aux valeurs d'avant."));
+  v.appendChild(el("div", d.raison, "sec"));
+  const cibles = [];
+  if (apres.down !== null && objectifs.down > 0) {
+    const part = apres.down / objectifs.down * 100;
+    cibles.push(part >= 90
+      ? "Débit atteint : " + Math.round(part) + " % de votre forfait."
+      : "Débit à " + Math.round(part) + " % de votre forfait : le goulot est probablement la box, le câble ou le Wi-Fi (voir Diagnostic).");
+  }
+  if (apres.load !== null && objectifs.ping > 0) {
+    cibles.push("Latence sous charge " + (apres.load <= objectifs.ping ? "dans" : "hors") + " la cible (" + Math.round(apres.load) + " ms, cible " + objectifs.ping + " ms).");
+  }
+  if (cibles.length) v.appendChild(el("div", cibles.join(" "), "sec"));
+  zone.appendChild(v);
+  if (appliques.length) {
+    zone.appendChild(el("p", garde ? "Réglages appliqués :" : "Réglages testés puis annulés :", "sec"));
+    const ol = el("ol");
+    appliques.forEach((c) => ol.appendChild(el("li", c.label + " : " + c.from + " → " + c.to + (garde ? "" : " (annulé)"))));
+    zone.appendChild(ol);
+  }
+}
+
+async function optimiser() {
+  const profil = $("optProfil").value;
+  const mo = parseInt($("optTaille").value, 10);
+  if (!confirm("Optimisation mesurée : 4 téléchargements de " + mo + " Mo, soit environ " + (mo * 4) + " Mo de votre forfait, plus des pings. Lancer ?")) return;
+  $("optResult").replaceChildren();
+  const appliques = [];
+  await lancerAction($("btnOpt"), "optErr", async () => {
+    try {
+      majProgression("1/3 Mesure de référence...");
+      const avant = await mesurerEtat(mo);
+      majProgression("2/3 Application du profil « " + PROFILS_NOMS[profil] + " »...");
+      await appliquerProfil(profil, appliques);
+      if (!appliques.length) {
+        majProgression("Aucun réglage à modifier : ce profil est déjà en place ou n'est pas disponible sur cette machine.");
+        return;
+      }
+      majProgression("3/3 Mesure après réglage...");
+      const apres = await mesurerEtat(mo);
+      const d = decider(avant, apres);
+      if (!d.garder) await restaurerChangements(appliques);
+      majProgression("Terminé.");
+      afficherOptimisation(avant, apres, d, appliques, d.garder);
+      statsRecord("optimisation", { profil, garder: d.garder, gainDebit: d.gainDebit, variationLatence: d.variationLatence, avantDown: avant.down, apresDown: apres.down });
+      journal("Optimisation (" + PROFILS_NOMS[profil] + ") : " + (d.garder ? "réglage conservé" : "réglage annulé") + ". " + d.raison);
+      if (!d.garder) appliques.length = 0;
+    } catch (e) {
+      if (appliques.length) {
+        try {
+          await restaurerChangements(appliques);
+          journal("Optimisation interrompue : réglages remis à leur valeur d'avant.", "err");
+        } catch (e2) {
+          journal("Optimisation interrompue : vérifiez les réglages (« Tout restaurer »).", "err");
+        }
+        appliques.length = 0;
+      }
+      throw e;
+    } finally {
+      await chargerParams().catch(() => {});
+    }
+  });
+}
+
+// ----- Priorite du PC -----
+
+function listeDepuisChamp(id) {
+  return $(id).value.split(/[,;\s]+/).map((s) => s.trim()).filter((s) => s !== "");
+}
+
+async function chargerQos() {
+  const q = await api("/api/qos");
+  const ul = $("qosList");
+  ul.replaceChildren();
+  const regles = Array.isArray(q.rules) ? q.rules : [];
+  if (!regles.length) ul.appendChild(el("li", "Aucune règle NetBoost active."));
+  regles.forEach((r) => {
+    const type = r.limitMbps !== null ? "plafond montant " + r.limitMbps + " Mbit/s" : "priorité (marquage DSCP " + r.dscp + ")";
+    ul.appendChild(el("li", r.app + " : " + type));
+  });
+}
+
+function appliquerQos() {
+  const prio = listeDepuisChamp("qosPrio");
+  const lim = listeDepuisChamp("qosLim");
+  const mbps = parseFloat(String($("qosMbps").value).replace(",", "."));
+  if (lim.length && !(mbps >= 0.5)) {
+    $("qosErr").textContent = "Indiquez un plafond entre 0,5 et 10000 Mbit/s.";
+    return;
+  }
+  const resume = "Priorité : " + (prio.join(", ") || "aucune") + "\nPlafond montant : " + (lim.join(", ") || "aucun") + (lim.length ? " à " + mbps + " Mbit/s" : "");
+  if (!confirm("Créer ces règles Windows ?\n\n" + resume + "\n\nLes règles NetBoost existantes seront remplacées.")) return;
+  lancerAction($("btnQos"), "qosErr", async () => {
+    await api("/api/qos", "POST", { priority: prio, limit: lim, limitMbps: lim.length ? mbps : 0 });
+    statsRecord("action", { name: "Priorité PC" });
+    journal("Priorité PC : " + prio.length + " application(s) prioritaire(s), " + lim.length + " plafonnée(s).");
+    await chargerQos();
+  });
+}
+
+function retirerQos() {
+  if (!confirm("Supprimer toutes les règles de priorité créées par NetBoost ?")) return;
+  lancerAction($("btnQosClear"), "qosErr", async () => {
+    const r = await api("/api/qosclear", "POST");
+    statsRecord("action", { name: "Retrait priorité" });
+    journal("Règles de priorité retirées : " + r.removed + ".");
+    await chargerQos();
+  });
+}
+
+// ---------- Performances du PC (relevé chaque seconde par sysstats.ps1) ----------
+
+const PERF_POINTS = 60;
+const PERF_W = 640;
+const PERF_H = 200;
+const PERF_CLES = ["cpu", "memory", "disk", "gpu", "network"];
+const PERF_NOMS = { cpu: "Processeur", memory: "Mémoire", disk: "Disque", gpu: "GPU", network: "Réseau" };
+const perf = {
+  running: true,
+  timer: null,
+  selected: "cpu",
+  vue: null,
+  dernier: null,
+  dernierTemps: null,
+  ecarts: [],
+  periodeMs: null,
+  hist: { cpu: [], memory: [], disk: [], gpu: [], down: [], up: [] },
+  max: { cpu: 0, memory: 0, disk: 0, gpu: 0, down: 0, up: 0 }
+};
+
+function numeroOuNull(v) { return typeof v === "number" && Number.isFinite(v) ? v : null; }
+
+function pousserPerf(liste, valeur) {
+  liste.push(numeroOuNull(valeur));
+  if (liste.length > PERF_POINTS) liste.shift();
+}
+
+function statsPerf(liste) {
+  const v = liste.filter((x) => typeof x === "number");
+  if (!v.length) return { actuel: null, moyenne: null, max: null };
+  return { actuel: liste[liste.length - 1], moyenne: v.reduce((a, b) => a + b, 0) / v.length, max: Math.max.apply(null, v) };
+}
+
+function fmtOctets(o) {
+  if (o === null || o === undefined) return "—";
+  const unites = ["o", "Ko", "Mo", "Go", "To"];
+  let v = o;
+  let i = 0;
+  while (v >= 1024 && i < unites.length - 1) { v /= 1024; i++; }
+  return v.toFixed(i === 0 ? 0 : (v < 10 ? 2 : 1)) + " " + unites[i];
+}
+
+function fmtDebit(o) { return o === null || o === undefined ? "—" : fmtOctets(o) + "/s"; }
+function fmtPctSimple(v) { return v === null || v === undefined ? "—" : v.toFixed(1) + " %"; }
+function fmtMbits(bits) { return bits === null || bits === undefined ? "—" : (bits / 1000000).toFixed(1) + " Mb/s"; }
+function fmtGhz(mhz) { return mhz ? (mhz / 1000).toFixed(2) + " GHz" : "—"; }
+function fmtTexte(v) { return v === null || v === undefined || v === "" ? "—" : String(v); }
+function fmtOuiNon(v) { return v === true ? "activée" : (v === false ? "désactivée" : "—"); }
+
+function fmtDuree(s) {
+  if (s === null || s === undefined) return "—";
+  const j = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = Math.floor(s % 60);
+  return (j ? j + " j " : "") + String(h).padStart(2, "0") + " h " + String(m).padStart(2, "0") + " min " + String(sec).padStart(2, "0") + " s";
+}
+
+function disquePrincipal(d) {
+  let meilleur = null;
+  (d.disks || []).forEach((q) => {
+    if (typeof q.busyPercent === "number" && (!meilleur || q.busyPercent > meilleur.busyPercent)) meilleur = q;
+  });
+  return meilleur;
+}
+
+function barreLigne(libelle, valeur) {
+  const ligne = el("div", null, "perf-core");
+  const barre = el("span", null, "perf-bar");
+  const remplissage = el("i");
+  remplissage.style.width = (valeur === null ? 0 : Math.max(0, Math.min(100, valeur))) + "%";
+  barre.appendChild(remplissage);
+  ligne.append(el("span", libelle, "perf-k"), barre, el("span", valeur === null ? "—" : valeur.toFixed(0) + " %", "perf-v"));
+  return ligne;
+}
+
+function dessinerMini(svg, series, max) {
+  svg.replaceChildren();
+  series.forEach((s) => {
+    const n = s.valeurs.length;
+    const pts = [];
+    s.valeurs.forEach((v, i) => {
+      if (typeof v === "number") pts.push([120 * (PERF_POINTS - n + i) / (PERF_POINTS - 1), 35 - (Math.min(v, max) / max) * 33]);
+    });
+    if (pts.length < 2) return;
+    const chaine = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1));
+    if (s.aire) {
+      const aire = chaine.concat([pts[pts.length - 1][0].toFixed(1) + ",36", pts[0][0].toFixed(1) + ",36"]).join(" ");
+      svg.appendChild(svgEl("polygon", { points: aire, class: "aire-down" }));
+    }
+    svg.appendChild(svgEl("polyline", { points: chaine.join(" "), class: s.classe }));
+  });
+}
+
+function dessinerPerf(vue) {
+  const svg = $("perfChart");
+  svg.replaceChildren();
+  const gauche = 46, haut = 14, bas = 28, droite = 14;
+  const w = PERF_W - gauche - droite;
+  const h = PERF_H - haut - bas;
+  const max = vue.max;
+  const y = (v) => haut + h - (Math.min(v, max) / max) * h;
+  for (let i = 0; i <= 4; i++) {
+    const yy = haut + (h * i) / 4;
+    svg.appendChild(svgEl("line", { x1: gauche, x2: PERF_W - droite, y1: yy, y2: yy, class: "lg-grid" }));
+    svg.appendChild(svgTexte(fmtAxe(max * (4 - i) / 4), { x: gauche - 8, y: yy + 4, "text-anchor": "end", class: "axe" }));
+  }
+  vue.series.forEach((s) => {
+    const n = s.valeurs.length;
+    const pts = [];
+    s.valeurs.forEach((v, i) => {
+      if (typeof v === "number") pts.push([gauche + (w * (PERF_POINTS - n + i)) / (PERF_POINTS - 1), y(v)]);
+    });
+    if (pts.length < 2) return;
+    const chaine = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1));
+    if (s.aire) {
+      const aire = chaine.concat([pts[pts.length - 1][0].toFixed(1) + "," + (haut + h), pts[0][0].toFixed(1) + "," + (haut + h)]).join(" ");
+      svg.appendChild(svgEl("polygon", { points: aire, class: "aire-down" }));
+    }
+    svg.appendChild(svgEl("polyline", { points: chaine.join(" "), class: s.classe }));
+  });
+  svg.appendChild(svgTexte("il y a " + perfDureeAffichee() + " s", { x: gauche, y: PERF_H - 8, class: "axe" }));
+  svg.appendChild(svgTexte("maintenant", { x: PERF_W - droite, y: PERF_H - 8, "text-anchor": "end", class: "axe" }));
+}
+
+function cartesPerf(liste, formater, maxSession) {
+  const s = statsPerf(liste);
+  return [
+    ["Actuel", formater(s.actuel)],
+    ["Moyenne récente", formater(s.moyenne)],
+    ["Maximum récent", formater(s.max)],
+    ["Maximum depuis l'ouverture", formater(maxSession)]
+  ];
+}
+
+// Durée couverte par la courbe, d'après le rythme réel des relevés (environ 1 à 2 s selon la charge).
+function perfDureeAffichee() {
+  return Math.round(PERF_POINTS * (perf.periodeMs || 1000) / 1000);
+}
+
+// Chaque vue décrit le même écran : courbe, cartes de chiffres, caractéristiques et éléments libres.
+function vueCpu(d) {
+  const c = d.cpu || {};
+  const coeurs = el("div", null, "perf-cores");
+  (c.perCore || []).forEach((v, i) => coeurs.appendChild(barreLigne("Processeur " + i, numeroOuNull(v))));
+  return {
+    titre: "Processeur",
+    sous: fmtTexte(c.name),
+    series: [{ valeurs: perf.hist.cpu, aire: true, classe: "line-down" }],
+    max: 100,
+    legende: "Utilisation totale du processeur, sur 100 %. Les barres ci-dessous donnent chaque processeur logique.",
+    stats: cartesPerf(perf.hist.cpu, fmtPctSimple, perf.max.cpu),
+    kv: [
+      ["Fréquence actuelle", fmtGhz(c.frequencyMHz)],
+      ["Vitesse de base", fmtGhz(c.maxMHz)],
+      ["Fréquence (% du maximum)", c.percentMaxFrequency === null || c.percentMaxFrequency === undefined ? "—" : c.percentMaxFrequency + " %"],
+      ["Cœurs physiques", fmtTexte(c.cores)],
+      ["Processeurs logiques", fmtTexte(c.logicalProcessors)],
+      ["Sockets", fmtTexte(c.sockets)],
+      ["Cache L2", c.l2KB ? fmtOctets(c.l2KB * 1024) : "—"],
+      ["Cache L3", c.l3KB ? fmtOctets(c.l3KB * 1024) : "—"],
+      ["Virtualisation", fmtOuiNon(c.virtualization)],
+      ["Processus", fmtTexte(c.processes)],
+      ["Threads", fmtTexte(c.threads)],
+      ["Handles", fmtTexte(c.handles)],
+      ["Temps de fonctionnement", fmtDuree(c.uptimeSeconds)]
+    ],
+    noeuds: [coeurs]
+  };
+}
+
+function vueMemoire(d) {
+  const m = d.memory || {};
+  const modules = m.modules || [];
+  const kv = [
+    ["En cours d'utilisation", fmtOctets(m.usedBytes)],
+    ["Disponible", fmtOctets(m.availableBytes)],
+    ["Mise en cache", fmtOctets(m.cachedBytes)],
+    ["Mémoire validée", fmtOctets(m.committedBytes) + " sur " + fmtOctets(m.commitLimitBytes)],
+    ["Pool paginé", fmtOctets(m.pagedPoolBytes)],
+    ["Pool non paginé", fmtOctets(m.nonpagedPoolBytes)],
+    ["Pages par seconde", fmtTexte(m.pagesPerSec)],
+    ["Emplacements utilisés", fmtTexte(m.slotsUsed) + " sur " + fmtTexte(m.slots)]
+  ];
+  modules.forEach((mod) => {
+    const vitesse = mod.configuredSpeed || mod.speed;
+    const detail = [mod.type, vitesse ? vitesse + " MT/s" : null, mod.form].filter((x) => x).join(", ");
+    kv.push(["Barrette " + fmtTexte(mod.slot), fmtOctets(mod.capacityBytes) + (detail ? " · " + detail : "")]);
+  });
+  return {
+    titre: "Mémoire",
+    sous: m.totalBytes ? fmtOctets(m.totalBytes) + " de mémoire vive" : "Mémoire vive",
+    series: [{ valeurs: perf.hist.memory, aire: true, classe: "line-down" }],
+    max: 100,
+    legende: "Part de la mémoire vive utilisée. Utilisée = totale moins disponible, comme dans le Gestionnaire des tâches.",
+    stats: cartesPerf(perf.hist.memory, fmtPctSimple, perf.max.memory),
+    kv: kv,
+    noeuds: []
+  };
+}
+
+function vueDisques(d) {
+  const liste = d.disks || [];
+  const principal = disquePrincipal(d);
+  const lignes = liste.map((q) => {
+    const fiab = q.reliability || {};
+    let temperature = "—";
+    let usure = "—";
+    if (fiab.available) {
+      temperature = fiab.temperature !== null && fiab.temperature !== undefined ? fiab.temperature + " °C" : "—";
+      usure = fiab.wearPercent !== null && fiab.wearPercent !== undefined ? fiab.wearPercent + " %" : "—";
+    }
+    else { temperature = "admin requis"; usure = "admin requis"; }
+    return [
+      fmtTexte(q.name) + (q.letters ? " (" + q.letters + ")" : ""),
+      [q.mediaType, q.busType].filter((x) => x).join(" · ") || "—",
+      fmtOctets(q.sizeBytes),
+      fmtPctSimple(q.busyPercent),
+      fmtDebit(q.readBytesPerSec),
+      fmtDebit(q.writeBytesPerSec),
+      q.responseMs === null || q.responseMs === undefined ? "—" : q.responseMs.toFixed(2) + " ms",
+      fmtTexte(q.health),
+      temperature,
+      usure
+    ];
+  });
+  const noeuds = [];
+  if (liste.length) noeuds.push(tableau(["Disque", "Type", "Capacité", "Activité", "Lecture", "Écriture", "Réponse", "Santé", "Température", "Usure"], lignes));
+  else noeuds.push(el("p", "Aucun disque détecté.", "stats-note"));
+  if (liste.some((q) => q.reliability && !q.reliability.available)) {
+    noeuds.push(el("p", "Température et usure : Windows les réserve aux administrateurs. Lancez NetBoost.bat sans --no-admin pour les voir.", "stats-note"));
+  }
+  return {
+    titre: "Disques",
+    sous: principal ? "Le plus sollicité : " + fmtTexte(principal.name) + (principal.letters ? " (" + principal.letters + ")" : "") : "Aucun disque lu",
+    series: [{ valeurs: perf.hist.disk, aire: true, classe: "line-down" }],
+    max: 100,
+    legende: "Activité du disque le plus sollicité, en pourcentage du temps occupé.",
+    stats: cartesPerf(perf.hist.disk, fmtPctSimple, perf.max.disk),
+    kv: [],
+    noeuds: noeuds
+  };
+}
+
+function vueGpu(d) {
+  const g = d.gpu || {};
+  const cartes = g.adapters || [];
+  const capacite = cartes.reduce((s, a) => s + (a.ramBytes || 0), 0);
+  const moteurs = el("div", null, "perf-cores");
+  (g.engines || []).forEach((m) => { if (m.utilization > 0) moteurs.appendChild(barreLigne(m.engine, numeroOuNull(m.utilization))); });
+  if (!moteurs.childNodes.length) moteurs.appendChild(el("p", "Aucun moteur GPU actif pour le moment.", "stats-note"));
+  const processus = (g.processes || []).map((p) => [fmtTexte(p.name), fmtPctSimple(p.gpu)]);
+  const noeuds = [
+    el("h3", "Moteurs du GPU"), moteurs,
+    el("h3", "Processus qui utilisent le GPU")
+  ];
+  noeuds.push(processus.length ? tableau(["Processus", "GPU"], processus) : el("p", "Aucun processus ne sollicite le GPU.", "stats-note"));
+  return {
+    titre: "GPU",
+    sous: cartes.length ? cartes.map((a) => fmtTexte(a.name)).join(" · ") : "Carte graphique non détectée",
+    series: [{ valeurs: perf.hist.gpu, aire: true, classe: "line-down" }],
+    max: 100,
+    legende: "Moteur le plus chargé de la carte graphique (3D, copie, décodage vidéo…).",
+    stats: cartesPerf(perf.hist.gpu, fmtPctSimple, perf.max.gpu),
+    kv: [
+      ["Pilote", cartes.length ? fmtTexte(cartes[0].driverVersion) + (cartes[0].driverDate ? " (" + cartes[0].driverDate + ")" : "") : "—"],
+      ["Mémoire dédiée utilisée", fmtOctets(g.dedicatedBytes)],
+      ["Capacité dédiée déclarée", capacite ? fmtOctets(capacite) : "—"],
+      ["Mémoire partagée utilisée", fmtOctets(g.sharedBytes)],
+      ["Température", "non fournie par Windows (logiciel du fabricant requis)"]
+    ],
+    noeuds: noeuds
+  };
+}
+
+function vueReseau(d) {
+  const liste = d.network || [];
+  const lignes = liste.map((a) => [
+    fmtTexte(a.name),
+    a.linkBitsPerSec ? (a.linkBitsPerSec / 1000000).toFixed(0) + " Mb/s" : "—",
+    fmtDebit(a.receivedBytesPerSec),
+    fmtDebit(a.sentBytesPerSec)
+  ]);
+  const noeud = liste.length
+    ? tableau(["Carte", "Débit du lien", "Reçu", "Envoyé"], lignes)
+    : el("p", "Aucune carte connectée à Internet.", "stats-note");
+  return {
+    titre: "Réseau",
+    sous: liste.length ? liste.length + " carte(s) connectée(s)" : "Aucune carte connectée",
+    series: [
+      { valeurs: perf.hist.down, aire: true, classe: "line-down" },
+      { valeurs: perf.hist.up, aire: false, classe: "line-up" }
+    ],
+    max: niceMax(Math.max(10, perf.max.down, perf.max.up) * 1.1),
+    legende: "Trait bleu : réception. Trait vert : envoi. Mesures en Mbit/s, cartes connectées réunies.",
+    stats: cartesPerf(perf.hist.down, (v) => (v === null || v === undefined ? "—" : v.toFixed(2) + " Mb/s"), perf.max.down),
+    kv: [],
+    noeuds: [noeud]
+  };
+}
+
+const VUES_PERF = { cpu: vueCpu, memory: vueMemoire, disk: vueDisques, gpu: vueGpu, network: vueReseau };
+
+function majTuile(cle, valeur, sous) {
+  $("val-" + cle).textContent = valeur;
+  $("sub-" + cle).textContent = sous;
+}
+
+function majTuiles(d) {
+  const c = d.cpu || {};
+  const m = d.memory || {};
+  const g = d.gpu || {};
+  const disque = disquePrincipal(d);
+  const reseau = d.network || [];
+  const pctMem = m.totalBytes && m.usedBytes !== null && m.usedBytes !== undefined ? m.usedBytes / m.totalBytes * 100 : null;
+  const recu = reseau.reduce((s, a) => s + (a.receivedBytesPerSec || 0), 0) * 8;
+  const envoye = reseau.reduce((s, a) => s + (a.sentBytesPerSec || 0), 0) * 8;
+  majTuile("cpu", fmtPctSimple(c.utilization), fmtGhz(c.frequencyMHz) + " · " + fmtTexte(c.logicalProcessors) + " processeurs logiques");
+  majTuile("memory", fmtPctSimple(pctMem), fmtOctets(m.usedBytes) + " sur " + fmtOctets(m.totalBytes));
+  majTuile("disk", disque ? fmtPctSimple(disque.busyPercent) : "—",
+    disque ? "Lecture " + fmtDebit(disque.readBytesPerSec) + " · écriture " + fmtDebit(disque.writeBytesPerSec) : "Aucun disque lu");
+  majTuile("gpu", fmtPctSimple(g.utilization), (g.adapters && g.adapters.length) ? fmtTexte(g.adapters[0].name) : "Carte graphique non détectée");
+  majTuile("network", reseau.length ? fmtMbits(recu) : "—", reseau.length ? "Envoyé " + fmtMbits(envoye) : "Aucune carte connectée");
+  PERF_CLES.forEach((cle) => {
+    const svg = $("spark-" + cle);
+    if (cle === "network") dessinerMini(svg, [{ valeurs: perf.hist.down, aire: true, classe: "line-down" }, { valeurs: perf.hist.up, classe: "line-up" }], niceMax(Math.max(10, perf.max.down, perf.max.up) * 1.1));
+    else dessinerMini(svg, [{ valeurs: perf.hist[cle], aire: true, classe: "line-down" }], 100);
+  });
+}
+
+function rendreDetailPerf() {
+  const cle = perf.selected;
+  const vue = perf.vue;
+  if (!vue) return;
+  $("perfTitre").textContent = PERF_NOMS[cle];
+  $("perfSous").textContent = vue.sous;
+  $("perfLegende").textContent = vue.legende;
+  dessinerPerf(vue);
+  const stats = $("perfStats");
+  stats.replaceChildren();
+  vue.stats.forEach(([libelle, valeur]) => {
+    const tuile = el("div", null, "stat-tile");
+    tuile.append(el("div", libelle, "stat-label"), el("div", valeur, "stat-value"));
+    stats.appendChild(tuile);
+  });
+  const details = $("perfDetails");
+  details.replaceChildren();
+  if (vue.kv.length) {
+    const grille = el("div", null, "perf-kv");
+    vue.kv.forEach(([k, v]) => {
+      const ligne = el("div");
+      ligne.append(el("span", k, "perf-k"), el("span", v, "perf-v"));
+      grille.appendChild(ligne);
+    });
+    details.appendChild(grille);
+  }
+  vue.noeuds.forEach((n) => details.appendChild(n));
+}
+
+function rendreProcessus(d) {
+  const conteneur = $("perfProcs");
+  conteneur.replaceChildren();
+  const p = d.processes;
+  if (!p) return;
+  const ligne = (q) => [fmtTexte(q.name), q.cpu === null || q.cpu === undefined ? "—" : q.cpu.toFixed(1) + " %", fmtOctets(q.ram)];
+  const blocs = [
+    ["Par utilisation du processeur", (p.byCpu || []).map(ligne)],
+    ["Par mémoire utilisée", (p.byMemory || []).map(ligne)]
+  ];
+  blocs.forEach(([titre, lignes]) => {
+    const bloc = el("div");
+    bloc.append(el("h3", titre), tableau(["Processus", "Processeur", "Mémoire"], lignes));
+    conteneur.appendChild(bloc);
+  });
+}
+
+function integrerPerf(d) {
+  const c = d.cpu || {};
+  const m = d.memory || {};
+  const g = d.gpu || {};
+  const disque = disquePrincipal(d);
+  const reseau = d.network || [];
+  const pctMem = m.totalBytes && m.usedBytes !== null && m.usedBytes !== undefined ? m.usedBytes / m.totalBytes * 100 : null;
+  const bas = reseau.reduce((s, a) => s + (a.receivedBytesPerSec || 0), 0) * 8 / 1000000;
+  const haut = reseau.reduce((s, a) => s + (a.sentBytesPerSec || 0), 0) * 8 / 1000000;
+  const valeurs = { cpu: numeroOuNull(c.utilization), memory: numeroOuNull(pctMem), disk: disque ? numeroOuNull(disque.busyPercent) : null, gpu: numeroOuNull(g.utilization), down: bas, up: haut };
+  if (perf.dernierTemps !== null && d.time > perf.dernierTemps) {
+    perf.ecarts.push(d.time - perf.dernierTemps);
+    if (perf.ecarts.length > 10) perf.ecarts.shift();
+    const trie = perf.ecarts.slice().sort((a, b) => a - b);
+    perf.periodeMs = trie[Math.floor(trie.length / 2)];
+  }
+  perf.dernierTemps = d.time;
+  pousserPerf(perf.hist.cpu, valeurs.cpu);
+  pousserPerf(perf.hist.memory, valeurs.memory);
+  pousserPerf(perf.hist.disk, valeurs.disk);
+  pousserPerf(perf.hist.gpu, valeurs.gpu);
+  pousserPerf(perf.hist.down, valeurs.down);
+  pousserPerf(perf.hist.up, valeurs.up);
+  Object.keys(perf.max).forEach((k) => { if (typeof valeurs[k] === "number" && valeurs[k] > perf.max[k]) perf.max[k] = valeurs[k]; });
+  perf.dernier = d;
+  perf.vue = VUES_PERF[perf.selected](d);
+  majTuiles(d);
+  rendreDetailPerf();
+  rendreProcessus(d);
+  $("perfHeure").textContent = "Relevé à " + new Date(d.time).toLocaleTimeString("fr-FR");
+}
+
+async function tictacPerf() {
+  if (!perf.running) return;
+  try {
+    const d = await api("/api/system");
+    if (d.ready === false) {
+      $("perfStatus").textContent = "Préparation des mesures : le premier relevé arrive dans quelques secondes." + (d.error ? " (" + d.error + ")" : "");
+    }
+    else {
+      $("perfStatus").textContent = "";
+      $("perfErr").textContent = "";
+      integrerPerf(d);
+    }
+  } catch (e) {
+    $("perfErr").textContent = e.message;
+  }
+  clearTimeout(perf.timer);
+  perf.timer = setTimeout(tictacPerf, 1000);
+}
+
+function choisirPerf(cle) {
+  perf.selected = cle;
+  PERF_CLES.forEach((k) => $("tuile-" + k).setAttribute("aria-pressed", k === cle ? "true" : "false"));
+  if (perf.dernier) {
+    perf.vue = VUES_PERF[cle](perf.dernier);
+    rendreDetailPerf();
+  }
+}
+
+function basculerPerf() {
+  perf.running = !perf.running;
+  $("btnPerfPause").textContent = perf.running ? "Pause" : "Reprendre";
+  clearTimeout(perf.timer);
+  if (perf.running) tictacPerf();
+}
+
+function initialiserPerf() {
+  PERF_CLES.forEach((cle) => $("tuile-" + cle).addEventListener("click", () => choisirPerf(cle)));
+  $("btnPerfPause").addEventListener("click", basculerPerf);
+  tictacPerf();
 }
 
 function quitter() {
@@ -702,6 +2604,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnSpeed").addEventListener("click", testerDebit);
   $("sizeSel").addEventListener("change", majForfait);
   $("btnDns").addEventListener("click", appliquerDns);
+  $("btnDnsTest").addEventListener("click", testerDnsPerso);
+  $("dnsSel").addEventListener("change", majChoixDns);
+  restaurerDnsPerso();
+  majChoixDns();
   reglage("btnFlush", "/api/flush", "Cache DNS vidé", (r) => "entrées restantes : " + r.cacheEntries);
   reglage("btnTcp", "/api/tcp", "Autotuning TCP", (r) => "valeur relue : " + r.autotuning);
   reglage("btnWifi", "/api/wifipower", "Performances Wi-Fi", (r) =>
@@ -715,9 +2621,35 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnRestore").addEventListener("click", toutRestaurer);
   $("btnApps").addEventListener("click", chargerApps);
   $("btnQuit").addEventListener("click", quitter);
+  Array.from(new Set(statDefinitions.map((item) => item.category))).forEach((category) => {
+    const option = el("option", category);
+    option.value = category;
+    $("statsCategory").appendChild(option);
+  });
+  $("statsSearch").addEventListener("input", () => { statsPageIndex = 0; rendreStats(); });
+  $("statsCategory").addEventListener("change", () => { statsPageIndex = 0; rendreStats(); });
+  $("statsChartType").addEventListener("change", rendreStats);
+  $("statsPrev").addEventListener("click", () => { statsPageIndex = Math.max(0, statsPageIndex - 1); rendreStats(); });
+  $("statsNext").addEventListener("click", () => { statsPageIndex += 1; rendreStats(); });
+  $("statsExportJson").addEventListener("click", () => telechargerStats("json"));
+  $("statsExportCsv").addEventListener("click", () => telechargerStats("csv"));
+  $("statsReset").addEventListener("click", () => {
+    if (!confirm("Effacer les mesures conservées dans ce navigateur ?")) return;
+    statsState.records = [];
+    statsLastRefresh = Date.now();
+    enregistrerStats();
+    statsPageIndex = 0;
+    rendreStats();
+    journal("Historique statistique effacé.");
+  });
+  window.addEventListener("resize", rendreStats);
+  setInterval(rendreStats, 15000);
+  rendreStats();
   majForfait();
   renduAvantApres();
+  initialiserNouveautes();
   verifierEthernet();
+  initialiserPerf();
   chargerEtat().catch((e) => { $("carte").textContent = "Carte : " + e.message; });
 });
 </script>

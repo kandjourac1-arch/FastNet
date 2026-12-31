@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -31,6 +32,12 @@ class StaticTests(unittest.TestCase):
         self.assertEqual(used, served)
         self.assertNotIn("Access-Control-Allow", server)
 
+    def test_sampler_is_ascii_and_read_only(self):
+        # Le script est lu en ANSI par Windows PowerShell 5.1 : pas d'accent, et aucune écriture système.
+        sampler = (ROOT / "src/fastnet/data/sysstats.ps1").read_text(encoding="ascii")
+        for forbidden in ("Set-", "New-Item", "Remove-Item", "Stop-Service", "Start-Process", "Invoke-Expression"):
+            self.assertNotIn(forbidden, sampler)
+
 
 @unittest.skipUnless(sys.platform == "win32", "Windows uniquement")
 class ServerTests(unittest.TestCase):
@@ -40,7 +47,7 @@ class ServerTests(unittest.TestCase):
         cls.directory = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         base = Path(cls.directory.name) / "dossier d'essai (1)"
         (base / "src/fastnet/data").mkdir(parents=True)
-        for name in ("NetBoost.bat", "server.ps1", "index.html", "src/fastnet/data/link.ps1"):
+        for name in ("NetBoost.bat", "server.ps1", "index.html", "src/fastnet/data/link.ps1", "src/fastnet/data/sysstats.ps1"):
             shutil.copy(ROOT / name, base / name)
         cls.base = base
         cls.process, cls.port = cls.launch()
@@ -160,6 +167,30 @@ class ServerTests(unittest.TestCase):
             self.assertTrue(assess_ethernet(adapter))
         # Les lectures ne créent aucune sauvegarde.
         self.assertFalse((self.base / "backup.json").exists())
+
+    def test_system_snapshot(self):
+        # Le relevé arrive en arrière-plan, une fois par seconde : on attend le premier.
+        deadline = time.monotonic() + 90
+        data = None
+        while time.monotonic() < deadline:
+            status, text = self.call("GET", "/api/system", token=self.token)
+            self.assertEqual(status, 200, text)
+            data = json.loads(text)["data"]
+            if data.get("ready"):
+                break
+            time.sleep(1)
+        self.assertTrue(data and data.get("ready"), data)
+        for key in ("cpu", "memory", "disks", "gpu", "network", "processes", "time"):
+            self.assertIn(key, data)
+        self.assertGreater(data["memory"]["totalBytes"], 0)
+        self.assertGreater(data["cpu"]["logicalProcessors"], 0)
+        self.assertIsNotNone(data["cpu"]["utilization"])
+        self.assertLessEqual(data["cpu"]["utilization"], 100)
+        self.assertIsInstance(data["disks"], list)
+        self.assertIsNotNone(data["processes"]["byCpu"])
+
+    def test_system_snapshot_needs_token(self):
+        self.assertEqual(self.call("GET", "/api/system")[0], 403)
 
 
 if __name__ == "__main__":
