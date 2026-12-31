@@ -14,7 +14,7 @@ git push origin v1.0.1
 The `Release` workflow tests, builds, installs the package in a clean environment, then publishes the files with SHA-256 sums and a provenance attestation. Users can check a file:
 
 ```bash
-gh attestation verify fastnet-1.0.1-py3-none-any.whl --repo OWNER/fastnet
+gh attestation verify fastnet-1.0.1-py3-none-any.whl --repo kandjourac1-arch/fastnet
 ```
 
 ## PyPI (optional)

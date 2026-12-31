@@ -117,4 +117,4 @@ Median MiB/s (min–max). Data: [sans-plafond.json](benchmarks/v1/sans-plafond.j
 
 ## Older files
 
-`avant.json`, `apres*.json` in [benchmarks/](https://github.com/OWNER/fastnet/tree/main/docs/benchmarks) come from the first audit (29 December 2026). They used one run per mode and an older server, so they should not be compared with the tables above. They are kept as evidence for [the audit](AUDIT.md).
+`avant.json`, `apres*.json` in [benchmarks/](https://github.com/kandjourac1-arch/fastnet/tree/main/docs/benchmarks) come from the first audit (29 December 2026). They used one run per mode and an older server, so they should not be compared with the tables above. They are kept as evidence for [the audit](AUDIT.md).

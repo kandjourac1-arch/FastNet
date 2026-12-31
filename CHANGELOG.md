@@ -66,5 +66,5 @@ First public version. The command line, exit codes and JSON formats are now stab
 - Query strings are masked in messages and logs. Resume files no longer contain the URL.
 - NetBoost checks the `Host` header, limits request size and sets a strict content policy.
 
-[Unreleased]: https://github.com/OWNER/fastnet/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/OWNER/fastnet/releases/tag/v1.0.0
+[Unreleased]: https://github.com/kandjourac1-arch/fastnet/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/kandjourac1-arch/fastnet/releases/tag/v1.0.0

@@ -2,8 +2,8 @@
 
 # FastNet
 
-[![CI](https://github.com/OWNER/fastnet/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/fastnet/actions/workflows/ci.yml)
-[![Docs](https://github.com/OWNER/fastnet/actions/workflows/docs.yml/badge.svg)](https://OWNER.github.io/fastnet/)
+[![CI](https://github.com/kandjourac1-arch/fastnet/actions/workflows/ci.yml/badge.svg)](https://github.com/kandjourac1-arch/fastnet/actions/workflows/ci.yml)
+[![Docs](https://github.com/kandjourac1-arch/fastnet/actions/workflows/docs.yml/badge.svg)](https://kandjourac1-arch.github.io/fastnet/)
 [![Licence : MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
@@ -51,7 +51,7 @@ Ce qu'il ne fait **pas** : contourner une limite du fournisseur ou d'un serveur,
 Python 3.10 ou plus récent.
 
 ```bash
-pipx install git+https://github.com/OWNER/fastnet
+pipx install git+https://github.com/kandjourac1-arch/fastnet
 ```
 
 Depuis une copie de ce dossier :

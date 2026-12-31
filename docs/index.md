@@ -16,6 +16,6 @@ FastNet diagnoses a connection, starting with the physical link, and downloads f
 
 ## En français
 
-- [README français](https://github.com/OWNER/fastnet/blob/main/README.fr.md) : installation et commandes.
+- [README français](https://github.com/kandjourac1-arch/fastnet/blob/main/README.fr.md) : installation et commandes.
 - [Recherche](RECHERCHE.md) : ce qui améliore vraiment un débit, avec les sources.
 - [Audit](AUDIT.md) : défauts trouvés et corrigés, avec leurs preuves.

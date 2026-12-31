@@ -2,8 +2,8 @@
 
 # FastNet
 
-[![CI](https://github.com/OWNER/fastnet/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/fastnet/actions/workflows/ci.yml)
-[![Docs](https://github.com/OWNER/fastnet/actions/workflows/docs.yml/badge.svg)](https://OWNER.github.io/fastnet/)
+[![CI](https://github.com/kandjourac1-arch/fastnet/actions/workflows/ci.yml/badge.svg)](https://github.com/kandjourac1-arch/fastnet/actions/workflows/ci.yml)
+[![Docs](https://github.com/kandjourac1-arch/fastnet/actions/workflows/docs.yml/badge.svg)](https://kandjourac1-arch.github.io/fastnet/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
@@ -51,7 +51,7 @@ What it does **not** do: bypass a provider or server limit, change system settin
 Python 3.10 or later.
 
 ```bash
-pipx install git+https://github.com/OWNER/fastnet
+pipx install git+https://github.com/kandjourac1-arch/fastnet
 ```
 
 From a copy of this folder:

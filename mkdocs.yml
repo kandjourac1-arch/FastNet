@@ -1,7 +1,7 @@
 site_name: FastNet
 site_description: Connection diagnostics and verified parallel HTTP downloads
-site_url: https://OWNER.github.io/fastnet/
-repo_url: https://github.com/OWNER/fastnet
+site_url: https://kandjourac1-arch.github.io/fastnet/
+repo_url: https://github.com/kandjourac1-arch/fastnet
 edit_uri: edit/main/docs/
 strict: true
 theme:

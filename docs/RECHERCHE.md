@@ -5,7 +5,7 @@ Documents liés : [audit](AUDIT.md), [mesures actuelles](benchmarks.md), [régla
 
 > **À lire d'abord.** Aucun logiciel ne dépasse le débit vendu par le fournisseur. Les gains chiffrés de ce document ont été obtenus sur un **serveur local qui limite volontairement chaque connexion**. Sur une ligne déjà pleine, le gain est nul ou légèrement négatif : c'est mesuré, voir [benchmarks.md](benchmarks.md). Le titre d'origine, « objectif +50 % », laissait croire à un gain général ; il a été corrigé.
 >
-> Les tableaux des §1 et §10 sont ceux de la première campagne (29 décembre, une mesure par mode). Ils sont gardés comme historique. Les chiffres à citer sont ceux de [benchmarks.md](benchmarks.md) (5 mesures, médiane, dispersion). Les noms de fichiers et les commandes des §10, §12 et §13 décrivent aussi le code de cette date ; le [README](https://github.com/OWNER/fastnet/blob/main/README.fr.md) donne les commandes actuelles.
+> Les tableaux des §1 et §10 sont ceux de la première campagne (29 décembre, une mesure par mode). Ils sont gardés comme historique. Les chiffres à citer sont ceux de [benchmarks.md](benchmarks.md) (5 mesures, médiane, dispersion). Les noms de fichiers et les commandes des §10, §12 et §13 décrivent aussi le code de cette date ; le [README](https://github.com/kandjourac1-arch/fastnet/blob/main/README.fr.md) donne les commandes actuelles.
 
 ---
 

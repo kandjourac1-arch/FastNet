@@ -1,6 +1,6 @@
 # Security design
 
-How to report a problem: see [SECURITY.md](https://github.com/OWNER/fastnet/blob/main/SECURITY.md).
+How to report a problem: see [SECURITY.md](https://github.com/kandjourac1-arch/fastnet/blob/main/SECURITY.md).
 
 | Risk | Protection |
 |---|---|
